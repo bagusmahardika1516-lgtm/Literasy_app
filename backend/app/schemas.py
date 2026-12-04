@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, Literal
@@ -189,3 +190,73 @@ class RejectedResultOut(BaseModel):
 class RecordsOut(BaseModel):
     inserted: int
     rejected: list[RejectedResultOut] = []  # hanya muncul di respons bila ada yang ditolak
+
+
+# --- Asisten belajar AI (app/routers/tutor.py) --------------------------------
+
+TUTOR_MAX_MESSAGES = 20  # riwayat yang dikirim ulang dari HP (percakapan tidak disimpan di server)
+TUTOR_MAX_USER_CHARS = 800
+TUTOR_MAX_ASSISTANT_CHARS = 4_000
+TUTOR_MAX_TOTAL_CHARS = 16_000
+_CONTROL_CHARS = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+
+
+class TutorMessageIn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=TUTOR_MAX_ASSISTANT_CHARS)
+
+    @field_validator("content")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        v = _CONTROL_CHARS.sub("", v).strip()
+        if not v:
+            raise ValueError("Pesan kosong")
+        return v
+
+    @model_validator(mode="after")
+    def _user_limit(self) -> TutorMessageIn:
+        if self.role == "user" and len(self.content) > TUTOR_MAX_USER_CHARS:
+            raise ValueError(f"Pesan siswa maksimal {TUTOR_MAX_USER_CHARS} karakter")
+        return self
+
+
+class TutorAnswerIn(BaseModel):
+    """Jawaban terakhir siswa pada soal ini (dari layar latihan di HP)."""
+
+    value: str | None = Field(default=None, max_length=64)
+    unit: str | None = Field(default=None, max_length=8)
+    correct: bool | None = None
+    misconception_id: str | None = Field(default=None, max_length=48)
+
+
+class TutorContextIn(BaseModel):
+    """Konteks belajar. Isi soal TIDAK dikirim dari HP: server mengambilnya dari folder content/."""
+
+    section_id: str = Field(max_length=32)
+    item_id: str | None = Field(default=None, max_length=16)  # P01… (latihan) atau WE1… (contoh soal)
+    wrong_attempts: int = Field(default=0, ge=0, le=100)
+    hints_opened: int = Field(default=0, ge=0, le=3)
+    last_answer: TutorAnswerIn | None = None
+
+
+class TutorChatIn(BaseModel):
+    context: TutorContextIn
+    messages: list[TutorMessageIn] = Field(min_length=1, max_length=TUTOR_MAX_MESSAGES)
+
+    @model_validator(mode="after")
+    def _shape(self) -> TutorChatIn:
+        if self.messages[-1].role != "user":
+            raise ValueError("Pesan terakhir harus dari siswa")
+        if sum(len(m.content) for m in self.messages) > TUTOR_MAX_TOTAL_CHARS:
+            raise ValueError("Percakapan terlalu panjang. Mulai percakapan baru.")
+        return self
+
+
+class TutorChatOut(BaseModel):
+    reply: str
+    stage: str | None = None  # id tahap pendampingan (content/tutor.json) bila dikenali
+
+
+class TutorStatusOut(BaseModel):
+    enabled: bool
+    disabled_kinds: list[str]

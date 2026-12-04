@@ -30,6 +30,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Font rumus (KaTeX) hanya untuk panel asisten AI yang butuh internet: tidak di-precache
+        globIgnores: ['**/KaTeX_*'],
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

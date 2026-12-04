@@ -192,6 +192,31 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 - **Konsekuensi/risiko:** lupa password hanya bisa direset lewat skrip oleh peneliti; token di localStorage rentan
   bila ada XSS (aplikasi tidak memakai `innerHTML`).
 
+### ADR-023 — Asisten belajar AI (DeepSeek) yang membimbing bertahap
+- **Tanggal / status:** 2026-11-27 / diterima (menunggu `DEEPSEEK_API_KEY` dan dokumen RMT untuk penyelarasan tahap)
+- **Rasional:** siswa butuh bantuan saat petunjuk bertingkat belum cukup, tetapi bantuan tidak boleh mengambil alih
+  proses berpikir (GL03, G7).
+- **Keputusan:**
+  - Endpoint `POST /api/tutor/chat` di backend; kunci DeepSeek hanya di variabel lingkungan backend. Frontend tidak
+    pernah memanggil DeepSeek langsung.
+  - Perilaku diatur di `content/tutor.json`: 6 tahap pendampingan (dari brief pengembang, **belum** diverifikasi dengan
+    dokumen Rigorous Mathematical Thinking), aturan intrinsic/extraneous/germane, istilah glosarium, teks UI.
+  - Jawaban akhir tidak boleh disebut sebelum siswa salah ≥ 2 kali atau sudah pernah menjawab benar
+    (`finalAnswerAfterWrongAttempts`). Asisten tetap boleh mengonfirmasi jawaban yang diajukan siswa.
+  - **Tidak tersedia** di Uji Awal/Akhir dan Cek Prasyarat agar data penelitian tetap mengukur kemampuan mandiri.
+  - Hanya membaca: asisten tidak menulis skor, status selesai, atau pembukaan bagian. Pemakaian asisten **tidak**
+    dihitung sebagai petunjuk (perhitungan skor tidak diubah).
+  - Percakapan tidak disimpan (hanya di memori HP selama aplikasi terbuka); tanpa tabel baru, tanpa migrasi.
+  - Pembatasan per siswa di memori proses (6/menit, 80/hari, dapat diatur).
+  - Dependensi baru: `httpx` (runtime backend; sebelumnya hanya dev) dan `katex@0.16` (frontend, dimuat lazy bersama
+    panel asisten; font KaTeX tidak di-precache PWA).
+- **Alternatif:** panggilan dari browser (ditolak: kunci bocor); simpan percakapan di database (ditolak: belum ada
+  persetujuan desain & privasi); MathJax (ditolak: lebih besar dari KaTeX).
+- **Indikator uji:** `backend/tests/test_tutor.py`, `frontend/src/features/tutor/*.test.*`.
+- **Konsekuensi/risiko:** siswa dapat mencoba membujuk AI memberi jawaban (dikurangi oleh aturan prompt, bukan
+  dijamin); batas pemakaian per instance serverless tidak global — pasang juga batas biaya di dasbor DeepSeek; jawaban
+  AI bisa keliru (disclaimer di panel).
+
 ---
 
 ## Templat entri baru

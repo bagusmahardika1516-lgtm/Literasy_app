@@ -1,0 +1,44 @@
+.spacer {
+  height: calc(var(--touch) + var(--sp-5));
+  flex-shrink: 0;
+}
+
+/* Melayang di pojok kanan bawah kolom konten (lebar maks. --content-max) */
+.fab {
+  position: fixed;
+  z-index: 30;
+  bottom: calc(var(--sp-4) + env(safe-area-inset-bottom, 0px));
+  right: max(var(--sp-4), calc((100vw - var(--content-max)) / 2 + var(--sp-4)));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--touch);
+  padding: 0 var(--sp-4);
+  border-radius: 999px;
+  border: 2px solid var(--c-sector);
+  background: var(--c-surface);
+  color: var(--c-sector);
+  font: inherit;
+  font-weight: 600;
+  box-shadow: var(--shadow-2);
+  cursor: pointer;
+}
+
+.fab span {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--c-sector);
+  color: var(--c-on-primary);
+  font-size: var(--fs-small);
+}
+
+.loading {
+  position: fixed;
+  bottom: var(--sp-4);
+  right: var(--sp-4);
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+}

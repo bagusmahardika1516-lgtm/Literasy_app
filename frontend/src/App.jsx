@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './features/auth/AuthProvider.jsx';
 import LoginScreen from './features/auth/LoginScreen.jsx';
 import HomeScreen from './features/progress/HomeScreen.jsx';
 import SectionScreen from './features/section/SectionScreen.jsx';
+import { TutorProvider } from './features/tutor/TutorProvider.jsx';
 
 /** Halaman belajar: wajib masuk. Sesi berakhir (401) → otomatis ke halaman masuk. */
 function RequireAuth({ children }) {
@@ -19,35 +20,37 @@ function GuestOnly({ children }) {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <RequireAuth>
-                <HomeScreen />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="/masuk"
-            element={
-              <GuestOnly>
-                <LoginScreen />
-              </GuestOnly>
-            }
-          />
-          <Route
-            path="/bagian/:sectionId"
-            element={
-              <RequireAuth>
-                <SectionScreen />
-              </RequireAuth>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
+      <TutorProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <RequireAuth>
+                  <HomeScreen />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/masuk"
+              element={
+                <GuestOnly>
+                  <LoginScreen />
+                </GuestOnly>
+              }
+            />
+            <Route
+              path="/bagian/:sectionId"
+              element={
+                <RequireAuth>
+                  <SectionScreen />
+                </RequireAuth>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </TutorProvider>
     </AuthProvider>
   );
 }

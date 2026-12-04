@@ -30,6 +30,17 @@ Wawancara: rekaman hanya dengan izin; transkrip memakai kode informan.
 Daftar padanan kode ↔ nama disimpan **hanya** oleh peneliti, terpisah (dokumen offline terkunci), tidak di repositori,
 aplikasi, Supabase, maupun prompt AI.
 
+### 2.1 Asisten belajar AI (DeepSeek)
+| Dikirim ke DeepSeek | Tidak dikirim |
+|---|---|
+| Teks pertanyaan siswa & riwayat percakapan singkat (≤ 20 pesan) | Kode siswa, username, kode kelas, token |
+| Judul bagian, isi soal & kunci dari `content/`, jawaban terakhir, jumlah percobaan/petunjuk, jumlah bagian selesai | Nama, sekolah, data perangkat, IP siswa |
+
+- Percakapan **tidak disimpan** di server maupun di penyimpanan HP; hilang saat aplikasi ditutup atau akun keluar.
+- Siswa diingatkan di panel agar tidak menulis data pribadi; prompt sistem melarang AI menanyakannya.
+- Kebijakan penyimpanan data oleh DeepSeek berlaku untuk teks yang dikirim — cantumkan di formulir persetujuan
+  orang tua sebelum fitur dinyalakan untuk siswa.
+
 ## 3. Penyimpanan
 
 | Lokasi | Isi | Perlindungan |

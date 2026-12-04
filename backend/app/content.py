@@ -47,3 +47,14 @@ def game_item_ids() -> tuple[str, ...]:
 def example_prompts() -> dict[str, str | None]:
     """{id contoh: id prompt "Jelaskan ke Teman" atau None}."""
     return {e["id"]: e.get("selfExplain") for e in load_json("examples.json")["examples"]}
+
+
+@lru_cache
+def tutor_config() -> dict[str, Any]:
+    """Perilaku & teks asisten belajar AI (content/tutor.json)."""
+    return load_json("tutor.json")
+
+
+@lru_cache
+def examples_by_id() -> dict[str, dict[str, Any]]:
+    return {e["id"]: e for e in load_json("examples.json")["examples"]}

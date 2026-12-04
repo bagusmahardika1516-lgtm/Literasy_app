@@ -8,6 +8,7 @@ import { recordResult } from '../../data/records.js';
 import EffortRating from '../effort/EffortRating.jsx';
 import { useProgress } from '../progress/useProgress.js';
 import ResultScreen from '../result/ResultScreen.jsx';
+import TutorLauncher from '../tutor/TutorLauncher.jsx';
 import LockedScreen from './LockedScreen.jsx';
 
 const SCREENS = {
@@ -102,9 +103,13 @@ function Section({ sectionId }) {
     );
   }
   return (
-    <Suspense fallback={<p>Memuat…</p>}>
-      {/* key: membuka bagian lain / mengulang me-reset seluruh state layar */}
-      <Screen key={`${section.id}-${run}`} section={section} onBack={home} onDone={finish} />
-    </Suspense>
+    <>
+      <Suspense fallback={<p>Memuat…</p>}>
+        {/* key: membuka bagian lain / mengulang me-reset seluruh state layar */}
+        <Screen key={`${section.id}-${run}`} section={section} onBack={home} onDone={finish} />
+      </Suspense>
+      {/* Asisten AI hanya membantu berpikir; tidak mengubah skor, status selesai, atau pembukaan bagian */}
+      <TutorLauncher section={section} />
+    </>
   );
 }

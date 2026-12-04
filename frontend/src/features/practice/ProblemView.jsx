@@ -16,6 +16,7 @@ import AnswerPanel from './AnswerPanel.jsx';
 import HighlightStem from './HighlightStem.jsx';
 import HintBox from './HintBox.jsx';
 import StepSolver from './StepSolver.jsx';
+import { useTutorFocus } from '../tutor/TutorProvider.jsx';
 
 /**
  * @param {{ problem: object, sectionId: string, support: 'guided'|'independent'|'literacy',
@@ -30,6 +31,9 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
   const started = useRef(Date.now());
   // Benar di percobaan pertama = tidak ada jawaban/langkah salah sebelum jawaban akhir benar
   const firstTry = useRef(null);
+  const [lastAnswer, setLastAnswer] = useState(null); // untuk konteks asisten AI saja
+
+  useTutorFocus({ itemId: problem.id, label: problem.stem.join(' '), wrongAttempts: wrong, hintsOpened, lastAnswer });
 
   const available = availableHintLevels({ support, streakNoHint, wrongOnCurrent: wrong });
   const useSolver = support === 'guided' && supportsStepSolver(problem);
@@ -45,6 +49,12 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
       misconception_id: result.misconceptionId,
       hints_used: hintsOpened,
       duration_ms: Date.now() - started.current,
+    });
+    setLastAnswer({
+      value: String(answer.value).slice(0, 64),
+      unit: answer.unit ? String(answer.unit).slice(0, 8) : undefined,
+      correct: result.correct,
+      misconception_id: result.misconceptionId ?? null,
     });
     if (!result.correct) {
       setWrong((w) => w + 1);

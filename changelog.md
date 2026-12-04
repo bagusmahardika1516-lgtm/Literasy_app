@@ -7,6 +7,13 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
 
 ## [Unreleased]
 
+### Ditambahkan
+- **Asisten belajar AI (DeepSeek)** — ADR-023. Tombol "Tanya Asisten" di layar bagian (kecuali Uji Awal/Akhir dan
+  Cek Prasyarat), panel percakapan dengan rumus (KaTeX), indikator proses, percakapan baru, coba kirim lagi.
+  Membimbing per tahap (pemahaman awal → informasi → konsep → strategi → hitung → periksa) dengan aturan beban
+  kognitif dari `content/tutor.json`. Konteks soal, jawaban terakhir, miskonsepsi, dan jumlah percobaan dipakai;
+  identitas siswa tidak dikirim ke DeepSeek. Endpoint `GET /api/tutor/status`, `POST /api/tutor/chat`.
+
 ### Direncanakan
 - Wawancara Android sesi 2 (jumlah siswa, browser, proyektor, format ekspor).
 - Data informan S02 di [analysis.md](analysis.md).

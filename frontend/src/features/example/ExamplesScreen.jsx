@@ -6,6 +6,7 @@ import Button from '../../ui/Button.jsx';
 import card from '../../ui/Card.module.css';
 import ScreenHeader from '../../ui/ScreenHeader.jsx';
 import SelfExplain from '../reflection/SelfExplain.jsx';
+import { useTutorFocus } from '../tutor/TutorProvider.jsx';
 import styles from './ExamplesScreen.module.css';
 
 /** @param {{ section: { title: string, items: string[] }, onBack: () => void, onDone: () => void }} props */
@@ -16,6 +17,7 @@ export default function ExamplesScreen({ section, onBack, onDone }) {
   const [explaining, setExplaining] = useState(false);
   const e = list[i];
   const allShown = shown >= e.steps.length;
+  useTutorFocus({ itemId: e.id, label: e.title });
 
   function goNext() {
     setExplaining(false);

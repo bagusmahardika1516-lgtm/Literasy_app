@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getSession, saveSession } from '../data/session.js';
-import { getMlTestStatus, login, logout, UNAUTHORIZED_EVENT } from './client.js';
+import { getMlTestStatus, login, logout, tutorChat, UNAUTHORIZED_EVENT } from './client.js';
 
 const SESSION = { token: 'tok-1', expiresAt: 'x', student: { code: 'S01', classCode: 'K', username: 'k-s01' } };
 
@@ -72,5 +72,40 @@ describe('klien API', () => {
     });
     await expect(getMlTestStatus()).rejects.toMatchObject({ status: 0 });
     expect(getSession()).not.toBeNull();
+  });
+
+  it('asisten: kirim konteks + pesan dengan token ke /api/tutor/chat', async () => {
+    saveSession(SESSION);
+    const f = mockFetch(200, { reply: 'Halo', stage: 'awal' });
+    const ctx = { section_id: 'guided', item_id: 'P01' };
+    await expect(tutorChat(ctx, [{ role: 'user', content: 'hai' }])).resolves.toEqual({ reply: 'Halo', stage: 'awal' });
+    const [url, init] = f.mock.calls[0];
+    expect(url).toMatch(/\/api\/tutor\/chat$/);
+    expect(init.headers.Authorization).toBe('Bearer tok-1');
+    expect(JSON.parse(init.body)).toEqual({ context: ctx, messages: [{ role: 'user', content: 'hai' }] });
+  });
+
+  it.each([
+    [429, 'tutor_rate_limited', /banyak bertanya/],
+    [503, 'tutor_not_configured', /belum diaktifkan/],
+    [504, 'tutor_timeout', /terlalu lama/],
+    [502, 'tutor_unavailable', /tidak bisa dihubungi/],
+    [403, 'tutor_disabled_here', /tidak tersedia/],
+  ])('asisten: %s %s → pesan khusus asisten', async (status, code, msg) => {
+    saveSession(SESSION);
+    mockFetch(status, { detail: { code, message: 'x' } });
+    await expect(tutorChat({ section_id: 'guided' }, [])).rejects.toMatchObject({
+      status,
+      code,
+      message: expect.stringMatching(msg),
+    });
+    expect(getSession()).not.toBeNull();
+  });
+
+  it('asisten: 401 tetap mengeluarkan sesi seperti endpoint lain', async () => {
+    saveSession(SESSION);
+    mockFetch(401, { detail: { code: 'session_expired' } });
+    await expect(tutorChat({ section_id: 'guided' }, [])).rejects.toMatchObject({ status: 401 });
+    expect(events).toEqual(['session_expired']);
   });
 });

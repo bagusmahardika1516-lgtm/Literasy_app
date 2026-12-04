@@ -22,6 +22,17 @@ const SECTION_MESSAGES = {
   incomplete: 'Masih ada soal yang belum dijawab. Jawab semua soal dulu, lalu kirim lagi.',
 };
 
+// Asisten belajar AI (backend/app/routers/tutor.py). Pesan server tidak dipakai agar teks tetap konsisten.
+const TUTOR_MESSAGES = {
+  tutor_not_configured: 'Asisten belum diaktifkan. Kamu tetap bisa memakai petunjuk di soal.',
+  tutor_disabled_here: 'Asisten tidak tersedia di bagian ini. Kerjakan dengan kemampuanmu sendiri, ya.',
+  tutor_bad_context: 'Asisten belum bisa membaca soal ini. Muat ulang halaman, lalu coba lagi.',
+  tutor_rate_limited: 'Kamu sudah banyak bertanya. Coba pikirkan dulu sebentar, lalu tanya lagi.',
+  tutor_timeout: 'Asisten terlalu lama menjawab. Coba kirim lagi.',
+  tutor_busy: 'Asisten sedang sibuk. Tunggu sebentar, lalu coba lagi.',
+  tutor_unavailable: 'Asisten sedang tidak bisa dihubungi. Coba lagi nanti.',
+};
+
 /** Pesan untuk kode error dari server (detail.code). */
 export const messageFor = (code) => MESSAGES[code] ?? MESSAGES.invalid_token;
 
@@ -75,6 +86,7 @@ async function request(method, path, body, { auth = true, notifyUnauthorized = t
     if (auth && notifyUnauthorized) handleUnauthorized(code);
     throw new ApiError(messageFor(code), 401, code);
   }
+  if (code && TUTOR_MESSAGES[code]) throw new ApiError(TUTOR_MESSAGES[code], res.status, code);
   if (res.status === 409) throw new ApiError(typeof detail === 'string' ? detail : 'Data ini sudah ada.', 409);
   if (res.status === 429) throw new ApiError(messageFor('too_many_attempts'), 429, code);
   // Pembukaan bertahap: bagian masih terkunci / ada soal yang belum dijawab
@@ -109,3 +121,16 @@ export const submitMlTest = (submissionId, kind, answers) =>
 
 /** Progres & skor per bagian milik siswa yang masuk. */
 export const getProgress = () => request('GET', '/api/progress');
+
+// --- Asisten belajar AI -------------------------------------------------------
+
+/** @returns {Promise<{ enabled: boolean, disabled_kinds: string[] }>} */
+export const getTutorStatus = () => request('GET', '/api/tutor/status');
+
+/**
+ * @param {{ section_id: string, item_id?: string|null, wrong_attempts?: number, hints_opened?: number,
+ *   last_answer?: { value?: string, unit?: string, correct?: boolean, misconception_id?: string|null } | null }} context
+ * @param {{ role: 'user'|'assistant', content: string }[]} messages
+ * @returns {Promise<{ reply: string, stage: string | null }>}
+ */
+export const tutorChat = (context, messages) => request('POST', '/api/tutor/chat', { context, messages });
