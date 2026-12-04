@@ -8,7 +8,7 @@ const AREA_UNITS = new Set(['cm2', 'm2']);
 const NUMBER_RE = /^[+-]?(\d+([.,]\d+)?|[.,]\d+)$/;
 
 /**
- * @typedef {{ correct: boolean, unitOk: boolean, feedback: string, misconceptionId?: string }} CheckResult
+ * @typedef {{ correct: boolean, unitOk: boolean, feedback: string, misconceptionId?: string, invalid?: boolean }} CheckResult
  */
 
 /** Terima "7,33", "7.33", " 7,33 ", dan pemisah ribuan "1.250.000". @returns {number | null} */
@@ -64,7 +64,8 @@ export function checkAnswer(problem, raw, unit) {
 
   const value = parseNumber(raw);
   if (value === null) {
-    return { correct: false, unitOk: true, feedback: 'Tulis jawaban berupa angka, misalnya 22 atau 7,33.' };
+    // invalid: bukan angka → belum dianggap jawaban (Latihan Mandiri tidak menghabiskan kesempatannya)
+    return { correct: false, unitOk: true, invalid: true, feedback: 'Tulis jawaban berupa angka, misalnya 22 atau 7,33.' };
   }
 
   const expectedUnit = problem.answer.unit;

@@ -2,6 +2,7 @@
 // sebelumnya selesai (semua soal dijawab); bagian yang sudah terbuka boleh diulang kapan saja.
 // Progres & skor dibaca dari server (GET /api/progress) — tetap ada walau pindah HP.
 import sequence from '@content/sequence.json';
+import summaryText from '@content/summary.json';
 import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { flush, pendingCount } from '../../data/records.js';
@@ -151,6 +152,12 @@ export default function HomeScreen() {
       {next && (
         <Button variant="primary" block className={styles.cta} onClick={() => navigate(`/bagian/${next.id}`)}>
           {doneCount === 0 ? 'Mulai Belajar' : 'Lanjutkan Belajar'} →
+        </Button>
+      )}
+      {/* Semua bagian wajib selesai → Hasil Akhir Belajar (ADR-025) */}
+      {doneCount === SECTIONS.length && (
+        <Button variant="primary" block className={styles.cta} onClick={() => navigate('/hasil-akhir')}>
+          {summaryText.openButton} →
         </Button>
       )}
 

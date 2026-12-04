@@ -27,6 +27,7 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 | ADR-019 | 12-11-2026 | Engine rumus ganda (Python & JS) diuji dengan konten yang sama | Diterima |
 | ADR-020 | 12-11-2026 | Soal Tabel 2 docx = Uji Literasi pre/post, diskor per tahap di server | Diterima (rubrik T1/T3 menunggu konfirmasi) |
 | ADR-021 | 12-11-2026 | Permainan "Busur atau Juring?" tanpa poin/timer | Diterima |
+| ADR-025 | 04-12-2026 | Penilaian latihan 0–100 per aktivitas, rekap Busur/Juring, halaman Hasil Akhir Belajar | Diterima |
 
 ---
 
@@ -242,6 +243,38 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 - **Konsekuensi/risiko:** cold start fungsi Python (~1–3 dtk pada request pertama setelah lama tidak dipakai);
   pembatasan asisten AI tetap per instance; `CREATE_TABLES_ON_STARTUP=false` di produksi (tabel sudah ada; perubahan
   skema berikutnya perlu migrasi manual/Alembic yang disetujui).
+
+### ADR-025 — Penilaian latihan, rekap per materi, dan Hasil Akhir Belajar
+- **Tanggal / status:** 2026-12-04 / diterima (keputusan pengembang; pilihan dikonfirmasi pengguna di sesi ini).
+- **Masalah:** skor latihan lama = banyak soal benar di percobaan pertama (mis. 4/6); tidak ada nilai parsial,
+  Latihan Mandiri boleh diulang sampai benar, dan tidak ada rekap per materi atau halaman akhir pembelajaran.
+- **Keputusan:**
+  - Setiap aktivitas latihan bernilai maks. **100**, setiap soal berbobot **100/n**. Terbimbing & Kehidupan Nyata:
+    benar langsung = penuh, benar setelah salah (berapa kali pun) = ½, tidak benar = 0. Mandiri: **satu kali
+    menjawab**, benar = penuh, salah = 0 (isian bukan angka belum dihitung sebagai jawaban). Kesalahan dicatat di
+    tingkat layar bagian, sehingga tombol Ulangi/Kembali tidak menghapusnya.
+  - Nilai dihitung dari jumlah kredit sekaligus (JS) dan dengan `Fraction` (Python); pembulatan 2 desimal hanya
+    saat disimpan/ditampilkan, sehingga 6 × 100/6 = tepat 100.
+  - Setiap soal punya `topic` (`busur`/`juring`) di `content/problems.json`; Latihan Terbimbing disusun ulang
+    menjadi P01, P03, P05 (busur) lalu P02, P04, P06 (juring). Soal & jumlahnya tidak berubah.
+  - **Ketidaksesuaian dengan rancangan 150/150:** Latihan Mandiri berisi 4 soal (bukan 6) dan Soal Kehidupan Nyata
+    8 soal (3 busur, 5 juring). Dengan bobot 100/n, maksimal **Busur 137,5 · Juring 162,5 · total 300**. Angka
+    150/150 tidak dipaksakan (pilihan "bobot sama 100/n" dikonfirmasi pengguna).
+  - Rekap memakai **pengerjaan terakhir** tiap aktivitas (sama dengan beranda). Uji Awal/Akhir ditampilkan
+    terpisah, tidak dijumlahkan.
+  - Halaman `/hasil-akhir`: judul → rekap Busur → rekap Juring → rekap keseluruhan → Uji Awal & Akhir → satu
+    paragraf refleksi (hasil, kesimpulan, evaluasi, motivasi di kalimat terakhir) yang disusun dari nilai aktual
+    oleh `frontend/src/engine/report.js` dengan teks `content/summary.json` (tanpa AI, deterministik).
+  - Data lama tetap terbaca: `details.items` lama ({first_try, hints}) dihitung dengan aturan baru; catatan tanpa
+    rincian per soal memakai rasio skor tersimpan (`legacy`). Tidak ada perubahan tabel atau migrasi.
+- **Alternatif:** paksa 150/150 (bobot soal tidak sama di Kehidupan Nyata) — ditolak; nilai terbaik — ditolak
+  (beda dengan beranda); paragraf dari asisten AI — ditolak (tidak deterministik, bisa bertentangan dengan nilai).
+- **Kaitan guardrail:** nilai 0–100 adalah hasil penilaian, bukan poin gamifikasi (G10/ADR-010: tanpa peringkat,
+  badge, atau animasi). Paragraf refleksi > 40 kata (G1) — pengecualian sadar karena berada di halaman ringkasan
+  setelah pembelajaran selesai, bukan kartu materi.
+- **Fitur & temuan:** F04 (tangga latihan, IL04), F10 (petunjuk, GL03), F13 (alur tetap, DS01/DS02), F14 (data).
+- **Indikator uji:** `frontend/src/engine/scoring.test.js`, `report.test.js`, `PracticeScreen.test.jsx`,
+  `FinalReportScreen.test.jsx`; `backend/tests/test_summary.py`; `scripts.e2e_check --full` (rekap 300/300).
 
 ---
 

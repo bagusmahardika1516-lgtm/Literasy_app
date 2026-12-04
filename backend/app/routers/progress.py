@@ -1,6 +1,7 @@
 """Progres & skor per bagian milik siswa yang sedang masuk (beranda, pindah HP).
 
 Sumber: section_results (setiap kali bagian diselesaikan) + ml_tests (Uji Awal/Akhir).
+/summary: rekap nilai per materi untuk halaman Hasil Akhir Belajar (app/scoring.py).
 """
 
 from fastapi import APIRouter, Depends
@@ -12,7 +13,8 @@ from ..content import sections
 from ..db import get_db
 from ..models import SectionResult, Student
 from ..progression import completed_sections, section_status, unlocked_sections
-from ..schemas import ProgressOut, ScoreOut, SectionProgressOut
+from ..schemas import ProgressOut, ScoreOut, SectionProgressOut, SummaryOut, TestsSummaryOut
+from ..scoring import build_summary
 from .mltest import kind_totals
 
 router = APIRouter(prefix="/api/progress", tags=["progres"])
@@ -74,3 +76,16 @@ def get_progress(student: Student = Depends(current_student), db: Session = Depe
             )
         )
     return ProgressOut(sections=out)
+
+
+@router.get("/summary", response_model=SummaryOut)
+def get_summary(student: Student = Depends(current_student), db: Session = Depends(get_db)) -> SummaryOut:
+    """Rekap hasil akhir belajar milik siswa yang sedang masuk (ADR-025). Hanya membaca data."""
+    summary = build_summary(db, student.code)
+    ml = kind_totals(db, student.code)
+
+    def test(kind: str) -> ScoreOut | None:
+        total = ml.get(kind)
+        return ScoreOut(score=total[0], max_score=total[1]) if total else None
+
+    return SummaryOut(**summary, tests=TestsSummaryOut(pre=test("pre"), post=test("post")))

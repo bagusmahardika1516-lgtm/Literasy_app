@@ -23,6 +23,20 @@ describe('content/problems.json', () => {
     expect([...p.stem, ...p.hints].join(' ')).not.toMatch(FORBIDDEN);
   });
 
+  it.each(problems.map((p) => [p.id, p]))('%s: punya materi busur/juring untuk rekap', (_, p) => {
+    expect(['busur', 'juring']).toContain(p.topic);
+  });
+
+  it('aktivitas latihan: soal ada; 6 soal → nomor 1–3 busur, 4–6 juring', () => {
+    const byId = Object.fromEntries(problems.map((p) => [p.id, p]));
+    for (const s of sequence.sections.filter((x) => x.kind === 'practice')) {
+      for (const id of s.items) expect(byId[id], `${s.id}: ${id}`).toBeDefined();
+      if (s.items.length === 6) {
+        expect(s.items.map((id) => byId[id].topic)).toEqual(['busur', 'busur', 'busur', 'juring', 'juring', 'juring']);
+      }
+    }
+  });
+
   it('ID bagian unik', () => {
     const ids = sequence.sections.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);

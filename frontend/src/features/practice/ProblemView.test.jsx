@@ -47,7 +47,49 @@ describe('Latihan terbimbing (Step Solver) P01', () => {
     click('Kirim penjelasan');
     click('Lanjut →');
     click(/Lanjut ke soal berikutnya/);
-    expect(onSolved).toHaveBeenCalledWith({ hintsUsed: 0, firstTry: true });
+    expect(onSolved).toHaveBeenCalledWith({ hintsUsed: 0, correct: true, firstTry: true });
+  });
+
+  it('salah lalu benar: kesalahan dilaporkan (½ nilai) dan siswa tetap bisa memperbaiki', () => {
+    const onSolved = vi.fn();
+    const onMistake = vi.fn();
+    render(
+      <ProblemView
+        problem={P.P01}
+        sectionId="guided"
+        support="guided"
+        streakNoHint={0}
+        onMistake={onMistake}
+        onSolved={onSolved}
+      />,
+    );
+    radio(/Luas juring/); // langkah salah → umpan balik pancingan, bukan jawaban
+    click('Cek langkah');
+    expect(screen.getByText(practice.steps.asked.wrong)).toBeInTheDocument();
+    expect(onMistake).toHaveBeenCalledTimes(1);
+    radio(/Panjang busur/);
+    click('Cek langkah');
+    type('Jari-jari (r)', '7');
+    type('Sudut pusat (θ)', '90');
+    click('Cek langkah');
+    type(practice.steps.fraction.hint, '1/4');
+    click('Cek langkah');
+    radio('θ/360° × 2πr');
+    click('Cek langkah');
+    type('Hasil', '12');
+    radio('cm');
+    click('Cek jawaban');
+    click('Ya, kirim');
+    expect(onMistake).toHaveBeenCalledTimes(2);
+    type('Hasil', '11');
+    click('Cek jawaban');
+    click('Ya, kirim');
+    expect(screen.getByText(/Tepat/)).toBeInTheDocument();
+    radio('Karena busur bagian dari keliling');
+    click('Kirim penjelasan');
+    click('Lanjut →');
+    click(/Lanjut ke soal berikutnya/);
+    expect(onSolved).toHaveBeenCalledWith({ hintsUsed: 0, correct: true, firstTry: false });
   });
 
   it('memberi umpan balik khusus saat rumus tertukar (IL01)', () => {
@@ -75,18 +117,57 @@ describe('Latihan terbimbing (Step Solver) P01', () => {
 });
 
 describe('Latihan mandiri', () => {
-  it('petunjuk dibatasi 1 dan satuan salah ditandai', () => {
-    render(
-      <ProblemView problem={P.P13} sectionId="independent" support="independent" streakNoHint={0} onSolved={vi.fn()} />,
-    );
+  const view = (props) =>
+    render(<ProblemView problem={P.P13} sectionId="independent" support="independent" streakNoHint={0} {...props} />);
+
+  it('petunjuk dibatasi 1; jawaban salah langsung terkunci tanpa revisi (nilai 0)', () => {
+    const onSolved = vi.fn();
+    const onMistake = vi.fn();
+    view({ onSolved, onMistake });
     expect(screen.getByRole('button', { name: /Petunjuk \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByText(practice.independent.note)).toBeInTheDocument();
     type('Jawabanmu', '21');
     radio('cm²');
     click('Cek jawaban');
     expect(screen.getByText(/Yang ditanya panjang/)).toBeInTheDocument();
+    expect(screen.getByText(practice.independent.wrong)).toBeInTheDocument();
+    expect(onMistake).toHaveBeenCalledTimes(1);
+    // Tidak ada kesempatan mengulang: tombol cek hilang, isian terkunci
+    expect(screen.queryByRole('button', { name: 'Cek jawaban' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Jawabanmu')).toBeDisabled();
+    click(/Lanjut ke soal berikutnya/);
+    expect(onSolved).toHaveBeenCalledWith({ hintsUsed: 0, correct: false, firstTry: false });
+  });
+
+  it('jawaban benar → nilai penuh', () => {
+    const onSolved = vi.fn();
+    view({ onSolved });
+    type('Jawabanmu', '21');
     radio('cm');
     click('Cek jawaban');
     expect(screen.getByText(/Tepat/)).toBeInTheDocument();
+    click(/Lanjut ke soal berikutnya/);
+    expect(onSolved).toHaveBeenCalledWith({ hintsUsed: 0, correct: true, firstTry: true });
+  });
+
+  it('isian bukan angka belum dihitung sebagai jawaban', () => {
+    const onMistake = vi.fn();
+    view({ onSolved: vi.fn(), onMistake });
+    type('Jawabanmu', 'dua');
+    radio('cm');
+    click('Cek jawaban');
+    expect(screen.getByText(/Tulis jawaban berupa angka/)).toBeInTheDocument();
+    expect(onMistake).not.toHaveBeenCalled();
+    expect(screen.queryByText(practice.independent.wrong)).not.toBeInTheDocument();
+  });
+
+  it('soal yang sudah dijawab tampil terkunci', () => {
+    const onSolved = vi.fn();
+    view({ onSolved, locked: { correct: false } });
+    expect(screen.getByText(new RegExp(practice.independent.locked))).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Cek jawaban' })).not.toBeInTheDocument();
+    click(/Lanjut ke soal berikutnya/);
+    expect(onSolved).toHaveBeenCalledWith(null);
   });
 });
 

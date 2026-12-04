@@ -8,6 +8,11 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
 ## [Unreleased]
 
 ### Ditambahkan
+- **Halaman Hasil Akhir Belajar** (`/hasil-akhir`) — ADR-025. Muncul setelah semua bagian wajib selesai (tombol di
+  beranda dan setelah Uji Akhir): rekap nilai Materi Busur, Materi Juring, keseluruhan (diperoleh/maksimal +
+  persentase), Uji Awal & Akhir terpisah, dan satu paragraf refleksi yang disusun dari nilai sebenarnya.
+  Endpoint baca-saja `GET /api/progress/summary`.
+- Label materi `topic` (busur/juring) untuk setiap soal latihan; divalidasi di `content_check` dan `content.test.js`.
 - **Asisten belajar AI (DeepSeek)** — ADR-023. Tombol "Tanya Asisten" di layar bagian (kecuali Uji Awal/Akhir dan
   Cek Prasyarat), panel percakapan dengan rumus (KaTeX), indikator proses, percakapan baru, coba kirim lagi.
   Membimbing per tahap (pemahaman awal → informasi → konsep → strategi → hitung → periksa) dengan aturan beban
@@ -18,6 +23,10 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
   Panduan langkah demi langkah: [deploy.md](deploy.md). Skrip uji online `backend/scripts/e2e_check.py`.
 
 ### Diubah
+- **Penilaian latihan** — ADR-025: nilai maks. 100 per aktivitas, bobot 100/n per soal; Terbimbing & Kehidupan
+  Nyata memberi ½ bobot bila benar setelah salah; Latihan Mandiri hanya satu kali menjawab (salah = 0). Kesalahan
+  tidak hilang karena tombol Ulangi/Kembali. Hasil lama tetap terbaca.
+- Urutan Latihan Terbimbing: P01, P03, P05 (busur) lalu P02, P04, P06 (juring).
 - Koneksi database siap serverless/pooler Supabase (`prepare_threshold=None`, pool kecil, URL `postgresql://`
   diterima). Default CORS tanpa IP jaringan lokal.
 - `frontend/vercel.json` dan `[tool.vercel]` di `backend/pyproject.toml` dihapus (digantikan `vercel.json` root).

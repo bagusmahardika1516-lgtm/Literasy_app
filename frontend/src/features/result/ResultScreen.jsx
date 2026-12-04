@@ -8,7 +8,7 @@ import ScoreRing from '../../ui/ScoreRing.jsx';
 import styles from './ResultScreen.module.css';
 
 const SCORE_LABEL = {
-  practice: 'Benar di percobaan pertama',
+  practice: 'Nilai',
   diagnostic: 'Jawaban benar',
   game: 'Tepat pada pilihan pertama',
   mltest: 'Skor uji',
@@ -45,7 +45,7 @@ function useSaveStatus(recordId, serverSaved) {
 }
 
 /**
- * @param {{ section: { id: string, title: string, kind: string },
+ * @param {{ section: { id: string, title: string, kind: string, support?: string },
  *   result: { score: number|null, maxScore: number|null, details: object, startedAt: string, completedAt: string,
  *     recordId?: string, serverSaved?: boolean },
  *   onContinue: () => void, onRetry: () => void, continueLabel: string }} props
@@ -56,6 +56,8 @@ export default function ResultScreen({ section, result, onContinue, onRetry, con
   const ratio = scored ? result.score / result.maxScore : null;
   const duration = Date.parse(result.completedAt) - Date.parse(result.startedAt);
   const hints = result.details?.hints;
+  // Rincian penilaian latihan (ADR-025): benar langsung · benar setelah diperbaiki · belum tepat
+  const tally = section.kind === 'practice' && result.details?.scoring ? result.details : null;
   const isTest = section.kind === 'mltest';
 
   return (
@@ -90,6 +92,26 @@ export default function ResultScreen({ section, result, onContinue, onRetry, con
               {formatNumber(result.score)} dari {formatNumber(result.maxScore)}
             </dd>
           </div>
+        )}
+        {tally && (
+          <>
+            <div>
+              <dt>Benar langsung</dt>
+              <dd className="num">{tally.full}</dd>
+            </div>
+            {section.support !== 'independent' && (
+              <div>
+                <dt>Benar setelah diperbaiki (½ nilai)</dt>
+                <dd className="num">{tally.half}</dd>
+              </div>
+            )}
+            {tally.zero > 0 && (
+              <div>
+                <dt>Belum tepat</dt>
+                <dd className="num">{tally.zero}</dd>
+              </div>
+            )}
+          </>
         )}
         {typeof hints === 'number' && (
           <div>

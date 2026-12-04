@@ -125,6 +125,9 @@ export const submitMlTest = (submissionId, kind, answers) =>
 /** Progres & skor per bagian milik siswa yang masuk. */
 export const getProgress = () => request('GET', '/api/progress');
 
+/** Rekap nilai per materi untuk halaman Hasil Akhir Belajar (ADR-025). */
+export const getSummary = () => request('GET', '/api/progress/summary');
+
 // --- Asisten belajar AI -------------------------------------------------------
 
 /** @returns {Promise<{ enabled: boolean, disabled_kinds: string[] }>} */

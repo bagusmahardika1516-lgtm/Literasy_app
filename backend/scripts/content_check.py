@@ -18,6 +18,7 @@ MAX_SENTENCE_WORDS = 20
 VALID_ASKED = {"arcLength", "sectorArea", "sectorPerimeter", "theta", "radius", "compareSectorArea", "evaluateClaim"}
 VALID_PROCESS = {"formulate", "employ", "interpret"}
 VALID_LEVEL = {"L1", "L2", "L3", "L4"}
+VALID_TOPIC = {"busur", "juring"}  # materi untuk rekap nilai (ADR-025)
 
 
 def _num_in_text(value: float, text: str) -> bool:
@@ -38,6 +39,8 @@ def check_problem(p: dict[str, Any]) -> list[str]:
         errs.append(f"{pid}: level tidak valid")
     if p.get("asked") not in VALID_ASKED:
         errs.append(f"{pid}: asked tidak valid")
+    if p.get("topic") not in VALID_TOPIC:
+        errs.append(f"{pid}: topic harus 'busur' atau 'juring'")
     if not set(p.get("mlProcess", [])) <= VALID_PROCESS or not p.get("mlProcess"):
         errs.append(f"{pid}: mlProcess tidak valid")
 
@@ -73,6 +76,21 @@ def check_problem(p: dict[str, Any]) -> list[str]:
     if len(hints) == 3 and not isinstance(key, str) and _num_in_text(float(key), hints[2]):
         errs.append(f"{pid}: petunjuk ke-3 memuat jawaban akhir ({key})")
 
+    return errs
+
+
+def check_practice_sections(sections: list[dict[str, Any]], by_id: dict[str, dict[str, Any]]) -> list[str]:
+    """Soal latihan harus ada; aktivitas 6 soal: nomor 1–3 busur, 4–6 juring (ADR-025)."""
+    errs: list[str] = []
+    for s in sections:
+        if s.get("kind") != "practice":
+            continue
+        items = s.get("items", [])
+        errs.extend(f"{s['id']}: soal {i} tidak ada" for i in items if i not in by_id)
+        if len(items) == 6:
+            topics = [by_id.get(i, {}).get("topic") for i in items]
+            if topics != ["busur"] * 3 + ["juring"] * 3:
+                errs.append(f"{s['id']}: nomor 1–3 harus busur dan 4–6 juring (sekarang {topics})")
     return errs
 
 
@@ -133,6 +151,7 @@ def main() -> int:
     if len(sids) != len(set(sids)):
         errors.append("ID bagian ganda di sequence.json")
 
+    errors.extend(check_practice_sections(sections, {p["id"]: p for p in problems}))
     errors.extend(check_mltest(load_json("mltest.json")["items"]))
     errors.extend(check_lessons(load_json("lessons.json"), load_json("diagnostic.json")))
 

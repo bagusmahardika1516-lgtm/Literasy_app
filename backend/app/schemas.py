@@ -178,6 +178,42 @@ class ProgressOut(BaseModel):
     sections: list[SectionProgressOut]
 
 
+class PartOut(BaseModel):
+    """Nilai diperoleh / maksimal untuk satu bagian rekap (pembulatan 2 angka di belakang koma)."""
+
+    score: float
+    max_score: float
+    items: int = 0  # banyak soal
+    full: int = 0  # benar tanpa kesalahan
+    half: int = 0  # benar setelah diperbaiki (½ bobot)
+    zero: int = 0  # tidak mendapat nilai
+
+
+class ActivitySummaryOut(PartOut):
+    section_id: str
+    title: str
+    support: str
+    done: bool
+    legacy: bool = False  # catatan lama tanpa rincian per soal
+    topics: dict[str, PartOut]
+
+
+class TestsSummaryOut(BaseModel):
+    pre: ScoreOut | None = None
+    post: ScoreOut | None = None
+
+
+class SummaryOut(BaseModel):
+    """Rekap hasil akhir belajar (GET /api/progress/summary, ADR-025)."""
+
+    complete: bool  # semua bagian wajib selesai
+    missing: list[str]  # ID bagian yang belum selesai
+    activities: list[ActivitySummaryOut]
+    topics: dict[str, PartOut]  # busur, juring
+    total: PartOut
+    tests: TestsSummaryOut  # Uji Awal/Akhir terpisah, tidak dijumlahkan ke total latihan
+
+
 class RejectedResultOut(BaseModel):
     """Hasil bagian yang tidak dicatat. reason: section_locked | incomplete | use_mltest_submit."""
 

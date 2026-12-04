@@ -92,6 +92,8 @@ temuan ([analysis.md](analysis.md)). Estimasi dalam hari kerja (h).
 - [ ] Event logger + semua event di [architecture.md](architecture.md) §8
 - [x] Skala Paas di akhir bagian
 - [x] Antrean catatan belajar → `POST /api/records` (localStorage, kirim ulang)
+- [x] Penilaian latihan 0–100 (½ bobot setelah diperbaiki; Mandiri satu kali menjawab) + rekap Busur/Juring +
+      halaman Hasil Akhir Belajar (ADR-025; F04, F13, F14)
 - [ ] Ekspor CSV + bagikan via Web Share API (fallback unduh)
 - [ ] Supabase: tabel, RLS, RPC `verify_student`, `get_my_progress` ([api.md](api.md) §4)
 - [ ] `syncQueue` write-behind dengan backoff; uji putus-sambung Wi-Fi

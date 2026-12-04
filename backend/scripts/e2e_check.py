@@ -22,7 +22,7 @@ from typing import Any
 
 import httpx
 
-from app.content import diagnostic_item_ids, example_prompts, game_item_ids, sections
+from app.content import diagnostic_item_ids, example_prompts, game_item_ids, problems_by_id, sections
 
 RESULTS: list[tuple[bool, str]] = []
 
@@ -58,6 +58,7 @@ def smoke(c: httpx.Client, api_only: bool) -> None:
 
     check(c.get("/api/auth/me").status_code == 401, "GET /api/auth/me tanpa token -> 401")
     check(c.get("/api/progress").status_code == 401, "GET /api/progress tanpa token -> 401")
+    check(c.get("/api/progress/summary").status_code == 401, "GET /api/progress/summary tanpa token -> 401")
     bad = c.get("/api/progress", headers={"Authorization": "Bearer token-palsu"})
     check(bad.status_code == 401, "token palsu ditolak -> 401")
     check(c.get("/api/tutor/status").status_code == 401, "GET /api/tutor/status tanpa token -> 401")
@@ -126,7 +127,12 @@ def section_records(section: dict[str, Any]) -> dict[str, Any]:
              "created_at": now(-30)}
             for p in section["items"]
         ]
-        result.update(score=len(section["items"]), max_score=len(section["items"]))
+        # Format penilaian ADR-025: maks. 100, kredit per soal (semua benar di percobaan pertama)
+        items = {p: {"topic": problems_by_id()[p]["topic"], "correct": True, "first_try": True, "hints": 1,
+                     "credit": 1} for p in section["items"]}
+        n = len(items)
+        result.update(score=100, max_score=100,
+                      details={"scoring": 2, "hints": n, "full": n, "half": 0, "zero": 0, "items": items})
     elif kind == "examples":
         prompts = [example_prompts().get(e) for e in section["items"]]
         body["reflections"] = [
@@ -189,6 +195,20 @@ def full(c: httpx.Client, a: tuple[str, str], b: tuple[str, str]) -> None:
     st = c.get("/api/mltest/status", headers=auth_a).json()
     check(st.get("pre_done") and st.get("post_done"), "status Uji Awal & Uji Akhir tersimpan")
     check(progress(c, auth_b) == before_b, "progres akun B tidak berubah (data terisolasi)")
+
+    # Hasil Akhir Belajar (ADR-025): rekap busur/juring/keseluruhan, uji awal & akhir terpisah
+    sa = c.get("/api/progress/summary", headers=auth_a)
+    sj = sa.json() if sa.status_code == 200 else {}
+    check(sj.get("complete") is True and sj.get("missing") == [], "rekap hasil akhir: semua bagian wajib selesai")
+    check(sj.get("total", {}).get("score") == sj.get("total", {}).get("max_score") == 300.0,
+          "rekap keseluruhan 300/300 (bobot 100 per aktivitas)")
+    check(sj.get("topics", {}).get("busur", {}).get("max_score") == 137.5
+          and sj.get("topics", {}).get("juring", {}).get("max_score") == 162.5, "rekap busur 137,5 · juring 162,5")
+    check(sj.get("tests", {}).get("pre") is not None and sj.get("tests", {}).get("post") is not None,
+          "rekap memuat Uji Awal & Uji Akhir terpisah")
+    sb = c.get("/api/progress/summary", headers=auth_b).json()
+    check(sb.get("complete") is False and sb.get("total", {}).get("score") == 0,
+          "rekap akun B tidak memuat nilai akun A")
 
     question = {"role": "user", "content": "Mulai dari mana?"}
     tutor = c.post("/api/tutor/chat", headers=auth_a,

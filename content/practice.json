@@ -36,5 +36,12 @@
   "hintTitle": "Petunjuk {level} dari {max}",
   "hintButton": "Petunjuk",
   "noHintLeft": "Petunjuk habis untuk soal ini. Coba langkah demi langkah.",
-  "correctNext": "Lanjut ke soal berikutnya"
+  "correctNext": "Lanjut ke soal berikutnya",
+  "independent": {
+    "note": "Latihan Mandiri: jawabanmu hanya bisa dikirim satu kali. Periksa dulu sebelum mengirim.",
+    "wrong": "Jawaban ini belum tepat dan tidak dapat diubah. Catat bagian yang membuatmu ragu, lalu lanjutkan.",
+    "locked": "Soal ini sudah kamu jawab. Pada Latihan Mandiri jawaban tidak dapat diubah.",
+    "lockedCorrect": "Jawabanmu tercatat benar.",
+    "lockedWrong": "Jawabanmu tercatat belum tepat."
+  }
 }

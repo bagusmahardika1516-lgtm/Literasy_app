@@ -92,12 +92,15 @@ function Section({ sectionId }) {
 
   if (phase === 'effort') return <EffortRating sectionId={section.id} onDone={home} />;
   if (phase === 'result') {
+    // Uji Akhir (bagian terakhir) → langsung ke Hasil Akhir Belajar; halaman itu memeriksa kelengkapan (ADR-025)
+    const isLast = section.id === sequence.sections[sequence.sections.length - 1].id;
+    const after = isLast ? () => navigate('/hasil-akhir') : home;
     return (
       <ResultScreen
         section={section}
         result={result}
-        continueLabel={section.effortRating ? 'Lanjut →' : 'Kembali ke beranda'}
-        onContinue={section.effortRating ? () => setPhase('effort') : home}
+        continueLabel={section.effortRating ? 'Lanjut →' : isLast ? 'Lihat hasil akhir →' : 'Kembali ke beranda'}
+        onContinue={section.effortRating ? () => setPhase('effort') : after}
         onRetry={retry}
       />
     );

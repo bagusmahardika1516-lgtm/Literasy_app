@@ -1,6 +1,10 @@
 // Latihan soal per bagian (guided / independent / literacy) — content/sequence.json.
+// Nilai bagian: engine/scoring.js (ADR-025). Hasil per soal disimpan di tingkat layar ini, sehingga tombol
+// Ulangi (↺) atau Kembali tidak menghapus kesalahan yang sudah terjadi, dan jawaban Latihan Mandiri tidak
+// bisa direvisi.
 import data from '@content/problems.json';
 import { useState } from 'react';
+import { scoreSection } from '../../engine/scoring.js';
 import ScreenHeader from '../../ui/ScreenHeader.jsx';
 import ProblemView from './ProblemView.jsx';
 
@@ -12,23 +16,38 @@ export default function PracticeScreen({ section, onBack, onDone }) {
   const [i, setI] = useState(0);
   const [streakNoHint, setStreak] = useState(0); // untuk pemudaran petunjuk (F10)
   const [attemptKey, setAttemptKey] = useState(0);
-  const [items, setItems] = useState({}); // {P01: { first_try, hints }} — skor bagian
+  // {P01: { correct, mistake, hints, final }} — final: jawaban Latihan Mandiri sudah terkunci
+  const [outcomes, setOutcomes] = useState({});
   const problem = BY_ID[section.items[i]];
+  const independent = section.support === 'independent';
+  const current = outcomes[problem.id];
 
-  function solved({ hintsUsed, firstTry }) {
-    setStreak((s) => (hintsUsed === 0 ? s + 1 : 0));
-    const next = { ...items, [problem.id]: { first_try: Boolean(firstTry), hints: hintsUsed } };
-    setItems(next);
+  function mistake() {
+    setOutcomes((o) => ({ ...o, [problem.id]: { ...o[problem.id], mistake: true } }));
+  }
+
+  /** @param {{ hintsUsed: number, correct: boolean } | null} res null = soal yang sudah terkunci, cukup lanjut */
+  function solved(res) {
+    let next = outcomes;
+    if (res) {
+      setStreak((s) => (res.correct && res.hintsUsed === 0 ? s + 1 : 0));
+      const prev = outcomes[problem.id] ?? {};
+      next = {
+        ...outcomes,
+        [problem.id]: {
+          correct: Boolean(prev.correct || res.correct),
+          mistake: Boolean(prev.mistake || !res.correct),
+          hints: Math.max(prev.hints ?? 0, res.hintsUsed),
+          final: independent,
+        },
+      };
+      setOutcomes(next);
+    }
     if (i < section.items.length - 1) {
       setI(i + 1);
       return;
     }
-    const rows = Object.values(next);
-    onDone({
-      score: rows.filter((r) => r.first_try).length,
-      maxScore: section.items.length,
-      details: { hints: rows.reduce((n, r) => n + r.hints, 0), items: next },
-    });
+    onDone(scoreSection(section, next, BY_ID));
   }
 
   return (
@@ -45,6 +64,8 @@ export default function PracticeScreen({ section, onBack, onDone }) {
         sectionId={section.id}
         support={section.support}
         streakNoHint={streakNoHint}
+        locked={independent && current?.final ? current : null}
+        onMistake={mistake}
         onSolved={solved}
       />
     </main>

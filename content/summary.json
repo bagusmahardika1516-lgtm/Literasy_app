@@ -1,0 +1,64 @@
+{
+  "$comment": "Halaman Hasil Akhir Belajar (ADR-025). Teks paragraf disusun dari nilai sebenarnya oleh frontend/src/engine/report.js. Isian {nama} diganti angka/istilah. Tingkat: tinggi ≥ 80%, sedang ≥ 60%, rendah < 60%.",
+  "title": "Hasil Akhir Belajar",
+  "subtitle": "Busur & Juring",
+  "loading": "Menyiapkan hasil akhirmu…",
+  "offline": "Hasil akhir belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.",
+  "retry": "Coba lagi",
+  "incomplete": "Hasil akhir muncul setelah semua bagian belajar selesai. Masih ada bagian yang belum selesai:",
+  "pending": "Masih ada catatan belajar yang belum terkirim. Hasil di bawah ini memakai data yang sudah tersimpan di server.",
+  "openButton": "Lihat Hasil Akhir Belajar",
+  "backHome": "Kembali ke beranda",
+  "tables": {
+    "busur": "Rekap Nilai Materi Busur",
+    "juring": "Rekap Nilai Materi Juring",
+    "overall": "Rekap Nilai Keseluruhan",
+    "tests": "Hasil Uji Awal & Uji Akhir",
+    "reflection": "Refleksi Hasil Belajar",
+    "colActivity": "Aktivitas",
+    "colMaterial": "Materi",
+    "colTest": "Uji",
+    "colScore": "Nilai",
+    "colMax": "Maks.",
+    "colPct": "Capaian",
+    "total": "Total",
+    "materialBusur": "Materi Busur",
+    "materialJuring": "Materi Juring",
+    "pre": "Uji Awal",
+    "post": "Uji Akhir",
+    "notTaken": "Belum dikerjakan",
+    "testsNote": "Nilai Uji Awal dan Uji Akhir tidak dijumlahkan ke total nilai latihan. Jawaban uraian dinilai kemudian oleh guru."
+  },
+  "topicName": { "busur": "panjang busur", "juring": "luas juring" },
+  "activityFocus": {
+    "guided": "mengerjakan soal langkah demi langkah",
+    "independent": "mengerjakan soal secara mandiri",
+    "literacy": "menerapkan busur dan juring pada soal kehidupan nyata"
+  },
+  "paragraph": {
+    "result": "Dari seluruh latihan, kamu memperoleh {total} dari {totalMax} poin ({totalPct}%), yaitu {busur} dari {busurMax} poin pada materi busur dan {juring} dari {juringMax} poin pada materi juring.",
+    "testUp": "Nilai Uji Literasimu naik dari {pre} menjadi {post} dari {max}.",
+    "testSame": "Nilai Uji Literasimu tetap {post} dari {max}, sama seperti Uji Awal.",
+    "testDown": "Nilai Uji Literasimu {post} dari {max}, sedikit lebih rendah daripada Uji Awal ({pre}).",
+    "conclusion": {
+      "bothHigh": "Hasil ini menunjukkan bahwa kamu sudah memahami cara menghitung panjang busur dan luas juring dengan baik.",
+      "bothMid": "Hasil ini menunjukkan bahwa kamu sudah cukup memahami panjang busur dan luas juring, tetapi pemahamanmu masih bisa diperkuat.",
+      "bothLow": "Hasil ini menunjukkan bahwa pemahamanmu tentang panjang busur dan luas juring masih perlu dikuatkan.",
+      "split": "Hasil ini menunjukkan bahwa pemahamanmu tentang {strong} sudah lebih kuat daripada {weak}."
+    },
+    "evaluation": {
+      "spread": "Kamu paling baik saat {bestFocus} ({bestPct}%), sedangkan kemampuan {weakFocus} ({weakPct}%) masih perlu ditingkatkan.",
+      "even": "Capaianmu merata di semua latihan ({bestPct}%).",
+      "perfect": "Semua soal latihan kamu jawab benar tanpa kesalahan, sehingga yang masih bisa kamu tingkatkan adalah menjelaskan alasan setiap langkah kepada teman.",
+      "revised": "Ada {half} soal yang baru benar setelah kamu memperbaiki jawaban, terutama tentang {topic}, jadi biasakan memeriksa rumus dan satuan sebelum mengirim jawaban.",
+      "missed": "Ada {zero} soal yang belum terjawab dengan tepat, terutama tentang {topic}, jadi cobalah ulangi soal seperti itu dengan lebih teliti."
+    },
+    "motivation": {
+      "highUp": "Pertahankan cara belajarmu yang teliti ini, karena kemajuanmu membuktikan bahwa usahamu membuahkan hasil!",
+      "high": "Teruslah mengasah kemampuanmu dengan soal yang lebih menantang, karena kamu sudah punya dasar yang kuat!",
+      "mid": "Dengan sedikit latihan lagi pada {weakTopic}, kamu pasti bisa menguasai busur dan juring sepenuhnya!",
+      "lowUp": "Kemajuanmu dari Uji Awal ke Uji Akhir membuktikan bahwa kamu mampu, jadi teruslah berlatih langkah demi langkah!",
+      "low": "Jangan menyerah, karena setiap soal yang kamu coba membuatmu selangkah lebih dekat untuk memahami busur dan juring!"
+    }
+  }
+}

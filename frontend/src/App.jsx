@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './features/auth/AuthProvider.jsx';
 import LoginScreen from './features/auth/LoginScreen.jsx';
 import HomeScreen from './features/progress/HomeScreen.jsx';
+import FinalReportScreen from './features/report/FinalReportScreen.jsx';
 import SectionScreen from './features/section/SectionScreen.jsx';
 import { TutorProvider } from './features/tutor/TutorProvider.jsx';
 
@@ -44,6 +45,14 @@ export default function App() {
               element={
                 <RequireAuth>
                   <SectionScreen />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/hasil-akhir"
+              element={
+                <RequireAuth>
+                  <FinalReportScreen />
                 </RequireAuth>
               }
             />
