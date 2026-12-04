@@ -1,7 +1,10 @@
 // Klien HTTP ke backend FastAPI (backend/app/main.py). Token sesi dikirim di header Authorization.
 import { clearSession, getToken } from '../data/session.js';
 
-const BASE = (import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000').replace(/\/$/, '');
+// Produksi: VITE_API_URL berisi URL backend (Vercel → Environment Variables).
+// Pengembangan: biarkan kosong → request relatif `/api/...` diteruskan oleh proxy Vite (vite.config.js)
+// ke backend di laptop. Tidak ada IP yang di-hardcode, jadi tetap jalan walau IP Wi-Fi berganti.
+const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
 
 /** Dikirim ke window saat server menolak sesi (401). AuthProvider mendengarkan event ini. */
 export const UNAUTHORIZED_EVENT = 'literasy:unauthorized';

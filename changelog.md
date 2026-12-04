@@ -13,6 +13,19 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
   Membimbing per tahap (pemahaman awal → informasi → konsep → strategi → hitung → periksa) dengan aturan beban
   kognitif dari `content/tutor.json`. Konteks soal, jawaban terakhir, miskonsepsi, dan jumlah percobaan dipakai;
   identitas siswa tidak dikirim ke DeepSeek. Endpoint `GET /api/tutor/status`, `POST /api/tutor/chat`.
+- **Deployment satu proyek Vercel** — ADR-024. [vercel.json](vercel.json) + [api/index.py](api/index.py) di root
+  repo: PWA dan API FastAPI di satu domain HTTPS, `content/` ikut terbundel, region `sin1` dekat Supabase.
+  Panduan langkah demi langkah: [deploy.md](deploy.md). Skrip uji online `backend/scripts/e2e_check.py`.
+
+### Diubah
+- Koneksi database siap serverless/pooler Supabase (`prepare_threshold=None`, pool kecil, URL `postgresql://`
+  diterima). Default CORS tanpa IP jaringan lokal.
+- `frontend/vercel.json` dan `[tool.vercel]` di `backend/pyproject.toml` dihapus (digantikan `vercel.json` root).
+- Dependensi Python dipindah ke `requirements.txt` root; `backend/requirements.txt` meneruskannya.
+
+### Keamanan
+- Batas percobaan login per-IP memakai IP asli siswa di Vercel (`X-Forwarded-For` dari proxy Vercel), bukan IP proxy.
+- Semua respons `/api` diberi `Cache-Control: no-store`.
 
 ### Direncanakan
 - Wawancara Android sesi 2 (jumlah siswa, browser, proyektor, format ekspor).

@@ -217,6 +217,32 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
   dijamin); batas pemakaian per instance serverless tidak global — pasang juga batas biaya di dasbor DeepSeek; jawaban
   AI bisa keliru (disclaimer di panel).
 
+### ADR-024 — Satu proyek Vercel: frontend + FastAPI satu domain, database Supabase
+- **Tanggal / status:** 2026-12-04 / diterima.
+- **Masalah:** dua konfigurasi terpisah (`frontend/vercel.json` dengan Root Directory `frontend`, dan
+  `[tool.vercel]` di `backend/pyproject.toml` dengan Root Directory `backend`). Backend membaca `../content`, yang
+  tidak ikut terbundel bila Root Directory = `backend`. Dua domain juga butuh CORS + `VITE_API_URL` yang mudah salah.
+- **Keputusan:** satu proyek Vercel dengan Root Directory = root repo ([vercel.json](vercel.json)).
+  - Frontend: `npm ci/build --prefix frontend`, keluaran `frontend/dist`, rewrite SPA ke `index.html`.
+  - Backend: Python Function [api/index.py](api/index.py) yang mengimpor `backend/app/main.py` tanpa menduplikasi
+    kode; `/api/*` diteruskan ke fungsi itu. `content/` dan `backend/app/` dibundel lewat `includeFiles` — satu
+    sumber konten untuk frontend dan backend.
+  - Satu domain: tanpa CORS lintas domain, `VITE_API_URL` dibiarkan kosong (request relatif `/api`).
+  - Region fungsi `sin1` (Singapura), sama dengan Supabase `ap-southeast-1`, agar setiap query tidak menyeberang benua.
+  - Dependensi Python di `requirements.txt` root (dibaca Vercel); `backend/requirements.txt` meneruskannya.
+  - Database: Supabase PostgreSQL lewat pooler; `prepare_threshold=None` (aman untuk mode transaksi 6543), pool kecil
+    per instance, URL `postgresql://` dari dasbor otomatis diarahkan ke driver psycopg 3.
+  - IP klien untuk batas percobaan login diambil dari `X-Forwarded-For` hanya di Vercel (`TRUST_PROXY_HEADERS`),
+    karena tanpa itu semua siswa terlihat ber-IP sama (proxy Vercel) dan bisa terkunci bersamaan.
+  - Semua respons API `Cache-Control: no-store` (data siswa & token tidak tersimpan di cache/CDN).
+- **Alternatif:** dua proyek Vercel (ditolak: CORS, dua URL, `content/` di luar Root Directory); Render (ditolak:
+  pengguna meminta tanpa Render; free tier tidur); menyalin `content/` ke `backend/` (ditolak: dua sumber konten).
+- **Indikator uji:** `backend/tests/test_deploy.py`; `python -m scripts.e2e_check <url> [--full]` (smoke tanpa
+  menulis data; `--full` = perjalanan 12 bagian dengan akun uji).
+- **Konsekuensi/risiko:** cold start fungsi Python (~1–3 dtk pada request pertama setelah lama tidak dipakai);
+  pembatasan asisten AI tetap per instance; `CREATE_TABLES_ON_STARTUP=false` di produksi (tabel sudah ada; perubahan
+  skema berikutnya perlu migrasi manual/Alembic yang disetujui).
+
 ---
 
 ## Templat entri baru

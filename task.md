@@ -36,11 +36,11 @@ temuan ([analysis.md](analysis.md)). Estimasi dalam hari kerja (h).
 - [ ] Komponen: Card, Formula (KaTeX)
 - [x] Routing (`/masuk`, `/`, `/eksplorasi`) & layout potret
 - [x] `vite-plugin-pwa`: manifest, ikon 192/512/maskable (`tools/make_icons.py`), service worker mode prompt
-- [x] `vercel.json` (SPA rewrite, header cache)
+- [x] `vercel.json` di root repo (SPA rewrite, header cache, fungsi `/api`) — ADR-024
 - [x] `npm install`, `npm run test` & `npm run build` lulus (dengan Node portabel sementara)
 - [ ] Pasang Node.js LTS permanen di laptop pengembang
-- [ ] Hubungkan repo GitHub ke Vercel; env var `VITE_API_URL` Production & Preview
-- [ ] Tentukan hosting backend (Vercel Python function / Render) + database PostgreSQL
+- [ ] Hubungkan repo GitHub ke Vercel (Root Directory = root repo; `VITE_API_URL` kosong) — [deploy.md](deploy.md)
+- [x] Tentukan hosting backend: Vercel Python Function satu domain + Supabase PostgreSQL (ADR-024)
 - [ ] Uji install PWA di HP Android pertama
 - [ ] Migrasi database dengan Alembic (menggantikan `create_all`)
 - [ ] Dexie (`data/db.js`) sebagai buffer — menggantikan localStorage

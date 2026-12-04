@@ -6,7 +6,7 @@ Dokumentasi API otomatis: http://127.0.0.1:8000/docs
 
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -62,6 +62,14 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type", "Authorization"],
 )
+
+@app.middleware("http")
+async def no_store(request: Request, call_next):
+    """Data siswa & token tidak boleh disimpan cache browser, service worker, atau CDN."""
+    response = await call_next(request)
+    response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
 
 app.include_router(auth.router)
 app.include_router(practice.router)

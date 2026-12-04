@@ -19,7 +19,16 @@ router = APIRouter(prefix="/api/auth", tags=["login"])
 
 
 def _client_ip(request: Request) -> str | None:
-    # Di balik proxy hosting, jalankan uvicorn dengan --proxy-headers agar ini berisi IP asli.
+    """IP perangkat untuk pembatasan percobaan login.
+
+    Di Vercel, request.client adalah proxy milik Vercel (sama untuk semua siswa), sehingga batas per-IP
+    akan mengunci semua orang sekaligus. Vercel menimpa X-Forwarded-For dengan IP asli klien, jadi header
+    itu hanya dipercaya bila TRUST_PROXY_HEADERS aktif (diset oleh api/index.py).
+    """
+    if get_settings().trust_proxy_headers:
+        forwarded = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+        if forwarded:
+            return forwarded[:64]
     return request.client.host if request.client else None
 
 

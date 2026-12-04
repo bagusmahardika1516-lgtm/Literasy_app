@@ -5,6 +5,10 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const contentDir = fileURLToPath(new URL('../content', import.meta.url));
 
+// Backend FastAPI di laptop yang sama. HP cukup membuka http://<IP-laptop>:5173; request /api diteruskan
+// Vite ke sini (same-origin, tanpa CORS, tanpa IP di-hardcode). Bisa diganti lewat env DEV_API_TARGET.
+const apiProxyTarget = process.env.DEV_API_TARGET || 'http://127.0.0.1:8000';
+
 export default defineConfig({
   plugins: [
     react(),
@@ -42,6 +46,11 @@ export default defineConfig({
   server: {
     host: true, // agar bisa dibuka dari HP di jaringan yang sama
     fs: { allow: ['..'] },
+    proxy: { '/api': apiProxyTarget },
+  },
+  preview: {
+    host: true,
+    proxy: { '/api': apiProxyTarget },
   },
   build: {
     rollupOptions: {
