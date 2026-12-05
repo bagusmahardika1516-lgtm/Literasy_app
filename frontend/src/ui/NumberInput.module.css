@@ -19,12 +19,18 @@
   min-width: 0;
   min-height: var(--touch);
   padding: 0 var(--sp-3);
-  border: 2px solid var(--c-line);
+  border: 2px solid var(--c-primary-line);
   border-radius: var(--radius);
   background: var(--c-surface);
   color: var(--c-ink);
   font: inherit;
   font-size: var(--fs-title);
+}
+
+.input:focus {
+  border-color: var(--c-primary-hover);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--c-primary-soft);
 }
 
 .unitLabel {
@@ -40,9 +46,9 @@
 .unit {
   min-width: var(--touch);
   min-height: var(--touch);
-  border: 2px solid var(--c-line);
+  border: 2px solid var(--c-primary-line);
   border-radius: var(--radius);
-  background: var(--c-surface-2);
+  background: var(--c-surface);
   color: var(--c-ink);
   font: inherit;
   font-weight: 600;
@@ -50,6 +56,7 @@
 }
 
 .unitOn {
-  border-color: var(--c-sector);
-  background: var(--c-surface);
+  border-color: var(--c-primary-hover);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
 }

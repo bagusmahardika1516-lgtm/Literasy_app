@@ -5,10 +5,13 @@
 }
 
 .visual {
-  width: 55%;
-  max-width: 200px;
+  width: 50%;
+  max-width: 180px;
   aspect-ratio: 1 / 0.95;
   margin: var(--sp-4) auto var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: 50%;
+  background: var(--c-primary-soft);
 }
 
 .title {
@@ -26,7 +29,8 @@
 .form {
   padding: var(--sp-5) var(--sp-4) var(--sp-4);
   margin-bottom: var(--sp-3);
-  border: 1px solid color-mix(in srgb, var(--c-line) 60%, transparent);
+  border: 1px solid var(--c-primary-line);
+  border-top: 6px solid var(--c-primary);
   border-radius: var(--radius-lg);
   background: var(--c-surface);
   box-shadow: var(--shadow-2);
@@ -50,9 +54,9 @@
   min-height: var(--touch);
   margin-top: var(--sp-1);
   padding: 0 var(--sp-3);
-  border: 2px solid var(--c-line);
+  border: 2px solid var(--c-primary-line);
   border-radius: var(--radius);
-  background: var(--c-surface);
+  background: var(--c-surface-2);
   color: var(--c-ink);
   font: inherit;
   font-weight: 400;
@@ -61,9 +65,10 @@
 
 .field input:focus,
 .passwordRow input:focus {
-  border-color: var(--c-sector);
+  border-color: var(--c-primary-hover);
+  background: var(--c-surface);
   outline: none;
-  box-shadow: 0 0 0 3px var(--c-sector-tint);
+  box-shadow: 0 0 0 3px var(--c-primary-soft);
 }
 
 .label {
@@ -87,10 +92,10 @@
   min-height: var(--touch);
   margin-top: var(--sp-1);
   padding: 0 var(--sp-3);
-  border: 2px solid var(--c-line);
+  border: 2px solid var(--c-primary-line);
   border-radius: var(--radius);
-  background: var(--c-surface-2);
-  color: var(--c-ink);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
   font: inherit;
   font-size: var(--fs-small);
   font-weight: 600;
@@ -99,9 +104,9 @@
 
 .notice {
   padding: var(--sp-3);
-  border-left: 4px solid var(--c-sector);
+  border-left: 4px solid var(--c-primary-hover);
   border-radius: var(--radius);
-  background: var(--c-sector-tint);
+  background: var(--c-primary-soft);
   margin-bottom: var(--sp-4);
 }
 
@@ -109,6 +114,7 @@
   padding: var(--sp-2) var(--sp-3);
   border-radius: var(--radius);
   background: var(--c-surface-2);
+  border-left: 4px solid var(--c-retry);
   color: var(--c-retry);
   font-weight: 600;
 }

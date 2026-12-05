@@ -40,11 +40,16 @@ Dokumen tahap ADDIE *Design*. Semua keputusan merujuk kode temuan di [analysis.m
 | `--c-ink` | `#1F2933` | `#E4E7EB` | Teks utama, jari-jari, garis lingkaran |
 | `--c-muted` | `#616E7C` | `#9AA5B1` | Teks sekunder |
 | `--c-surface` | `#FFFFFF` | `#121417` | Latar |
-| `--c-surface-2` | `#F5F7FA` | `#1E2126` | Kartu |
+| `--c-surface-2` | `#F0F8FE` | — | Kartu (biru sangat muda) |
 | `--c-correct` | `#1A7F37` | `#3FB950` | Umpan balik benar (ikon ✓ + teks, tidak hanya warna) |
 | `--c-retry` | `#B35900` | `#DB8A3A` | Umpan balik "coba lagi" (tidak memakai merah menakutkan) |
 
 > Warna benar/coba lagi **selalu** disertai ikon dan teks agar tidak bergantung pada warna.
+
+> **ADR-026:** tema kini tetap terang (kolom "Nilai gelap" tidak dipakai lagi). Warna **antarmuka** — bukan warna
+> semantik — ditambahkan untuk tombol/kartu/penanda: `--c-primary` `#4FC3F7` (tombol biru langit, teks
+> `--c-primary-ink` `#0B3954`), `--c-primary-soft` `#E3F4FD` (kartu biru muda), `--c-primary-line` `#B3E0F8`
+> (garis), `--c-primary-strong` `#0B6B9A` (teks aksen). Jangan memakai `--c-sector` untuk tombol/penanda UI.
 
 ### Tipografi & ukuran
 
@@ -299,7 +304,7 @@ Umpan balik tidak memakai kata "salah!" berhuruf besar, suara keras, atau getar.
 - Semua kontrol berlabel untuk TalkBack; slider dapat diatur dengan tombol −/+.
 - Kontras teks ≥ 4.5:1; informasi tidak hanya lewat warna (busur juga bergaris tebal, juring berpola arsir opsional).
 - Mendukung ukuran font sistem hingga 130% tanpa teks terpotong.
-- Mode gelap mengikuti sistem.
+- Tema tetap terang putih & biru langit; tidak mengikuti mode gelap sistem (ADR-026).
 
 ## 8. Pemetaan literasi matematis
 

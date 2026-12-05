@@ -55,6 +55,7 @@ export default function PracticeScreen({ section, onBack, onDone }) {
       <ScreenHeader
         title={section.title}
         progress={`Soal ${i + 1}/${section.items.length}`}
+        fraction={(i + 1) / section.items.length}
         onBack={i === 0 ? onBack : () => setI(i - 1)}
         onRestart={() => setAttemptKey((k) => k + 1)}
       />

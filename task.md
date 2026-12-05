@@ -100,6 +100,7 @@ temuan ([analysis.md](analysis.md)). Estimasi dalam hari kerja (h).
 - [ ] Rekap guru `/guru` (F15): login Supabase Auth, `teacher_classes`, RPC `class_recap`, penanda "Perlu bantuan"
 
 ### Sprint 6 — Pemolesan & QA (4 h)
+- [x] Tema tetap putih & biru langit + musik lo-fi/klik opsional (ADR-026; F13 · EL03, EL04, DS01)
 - [ ] Aksesibilitas: TalkBack, kontras, font 130%, mode gelap
 - [ ] Pengujian sesuai [testing.md](testing.md); perbaiki bug
 - [ ] Ikon aplikasi, splash sederhana (tanpa animasi), nama aplikasi

@@ -160,7 +160,8 @@ export default function MlTestScreen({ section, onBack, onDone }) {
     <main>
       <ScreenHeader
         title={`Soal ${ii + 1}: ${item.title}`}
-        progress={`Langkah ${si + 1}/${item.stages.length} · Soal ${ii + 1}/${items.length}`}
+        progress={`Soal ${ii + 1}/${items.length} · Langkah ${si + 1}/${item.stages.length}`}
+        fraction={(ii + (si + 1) / item.stages.length) / items.length}
         onBack={ii === 0 && si === 0 ? onBack : () => move(-1)}
       />
       <div className={`${card.card} ${card.stem}`}>

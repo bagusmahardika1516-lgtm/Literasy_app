@@ -20,7 +20,7 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 | ADR-013 | 12-11-2026 | Target HP kelas menengah, pemakaian di kelas didampingi guru | Diterima |
 | ADR-014 | 12-11-2026 | Hosting PWA di Vercel | Diterima |
 | ADR-015 | 12-11-2026 | ~~Rekap guru sederhana (F15)~~ | Ditunda (target: hanya untuk siswa) |
-| ADR-016 | 12-11-2026 | Tanpa narasi audio | Diterima |
+| ADR-016 | 12-11-2026 | Tanpa narasi audio | Diterima (direvisi sebagian oleh ADR-026: musik & klik opsional) |
 | ADR-017 | 12-11-2026 | Backend Python FastAPI + PostgreSQL | Diterima |
 | ADR-022 | 14-11-2026 | Login username + password, sesi token, satu perangkat aktif | Diterima |
 | ADR-018 | 12-11-2026 | Frontend JavaScript (bukan TypeScript) | Diterima |
@@ -28,6 +28,7 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 | ADR-020 | 12-11-2026 | Soal Tabel 2 docx = Uji Literasi pre/post, diskor per tahap di server | Diterima (rubrik T1/T3 menunggu konfirmasi) |
 | ADR-021 | 12-11-2026 | Permainan "Busur atau Juring?" tanpa poin/timer | Diterima |
 | ADR-025 | 04-12-2026 | Penilaian latihan 0–100 per aktivitas, rekap Busur/Juring, halaman Hasil Akhir Belajar | Diterima |
+| ADR-026 | 05-12-2026 | Tema tetap putih & biru langit; musik lo-fi & bunyi klik opsional (orisinal, disintesis di browser) | Diterima |
 
 ---
 
@@ -275,6 +276,45 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 - **Fitur & temuan:** F04 (tangga latihan, IL04), F10 (petunjuk, GL03), F13 (alur tetap, DS01/DS02), F14 (data).
 - **Indikator uji:** `frontend/src/engine/scoring.test.js`, `report.test.js`, `PracticeScreen.test.jsx`,
   `FinalReportScreen.test.jsx`; `backend/tests/test_summary.py`; `scripts.e2e_check --full` (rekap 300/300).
+
+### ADR-026 — Tema tetap putih & biru langit; musik lo-fi & bunyi klik opsional
+- **Tanggal / status:** 05-12-2026 · Diterima (permintaan pemilik produk; dikonfirmasi eksplisit sebelum dikerjakan).
+- **Konteks:** pemilik produk ingin tampilan lebih modern, nyaman, dan tidak menegangkan saat belajar/mengerjakan uji,
+  dengan tema yang **sama** di HP mode gelap maupun terang, serta musik latar santai.
+- **Keputusan — tema:**
+  - Tema terang tetap: blok `prefers-color-scheme: dark` dihapus; `color-scheme: only light` (CSS + `<meta>`) agar
+    Chrome tidak menggelapkan halaman otomatis. Kriteria DoD "dicek di mode gelap" kini berarti: tampilan tetap putih.
+  - Token **antarmuka** baru `--c-primary*` (biru langit) untuk tombol, kartu, penanda, cincin kemajuan. Ini **bukan**
+    warna semantik matematika (G2): busur/juring/sudut tetap `--c-arc`/`--c-sector`/`--c-angle`. Tombol memakai biru
+    langit muda + teks biru tua, sengaja dibedakan dari biru juring `#0072b2` agar tombol tidak terbaca sebagai juring.
+    Semua pasangan teks/latar ≥ 4,5:1 (WCAG AA).
+  - Jalur belajar: setiap bagian = kartu biru muda tersendiri dengan jarak 12 px; bagian terkunci tetap bergaris putus
+    + ikon gembok + label "Terkunci". Kepala layar soal/materi menampilkan bilah kemajuan tipis (posisi, bukan timer).
+- **Keputusan — suara (merevisi ADR-016 & G3/G11 sebagian):**
+  - Narasi audio tetap **tidak** ada. Yang ditambahkan hanya musik latar lo-fi & bunyi klik, keduanya **opsional**.
+  - Musik **tidak pernah berbunyi sendiri**: baru diputar setelah siswa menekan "Putar Musik" di beranda; volume awal
+    20%; tidak diputar di halaman masuk; berhenti saat keluar akun; status ON tidak disimpan (muat ulang = mati).
+    Tetap berjalan saat pindah halaman (satu AudioContext di luar router); dijeda saat layar disembunyikan.
+  - Bunyi klik **mati secara bawaan**; ON/OFF terpisah dari musik; klik rapat (< 70 ms) diabaikan sehingga tidak
+    bertumpuk. Dipasang sebagai satu pendengar global — fungsi tombol tidak berubah.
+  - Pengaturan: tombol ikon not di kepala setiap layar materi/soal + kartu musik di beranda → panel "Pengaturan
+    suara" (Musik lo-fi ON/OFF, volume, Bunyi klik ON/OFF).
+- **Sumber & lisensi musik:** tidak memakai rekaman pihak ketiga. Pencarian musik CC0 (OpenGameArt/Freesound) tidak
+  dapat diverifikasi secara otomatis (halaman lisensi menolak akses alat), maka musik dibuat sebagai **komposisi
+  orisinal Literasy** (`frontend/src/audio/composition.js`: progresi akor umum ii–V–I–vi yang tidak berhak cipta,
+  melodi & ritme ditulis khusus) dan **disintesis di browser** (`render.js`, Web Audio API). Bunyi klik juga
+  disintesis. Tidak ada file audio, tautan luar, atau lisensi pihak ketiga; tidak menambah dependensi.
+- **Kinerja:** satu putaran 16 birama (≈ 55 detik, 70 BPM) dirender sekali per birama secara paralel lalu digabung;
+  ± 2 detik pada CPU yang diperlambat 4× (perkiraan HP kelas menengah); memori ± 5 MB (mono 22,05 kHz).
+- **Alternatif:** file MP3 berlisensi CC0/Pixabay — ditunda (lisensi belum bisa diverifikasi); musik otomatis saat
+  masuk — ditolak (autoplay browser & kelas dengan banyak HP); klik ON bawaan — ditolak (kebisingan kelas).
+- **Risiko & mitigasi:** suara di kelas mengganggu → semua opsional, volume rendah, sarankan earphone; distraksi saat
+  uji → musik bisa dimatikan dari kepala layar uji tanpa meninggalkan soal (G12 tetap: tidak ada prompt yang menyela).
+- **Fitur & temuan:** F13 (alur tetap & navigasi jelas, DS01/DS02), EL03/EL04 (tampilan tenang, kendali di tangan
+  siswa). Tanpa perubahan isi materi, soal, kunci, penilaian, login, maupun database.
+- **Indikator uji:** `frontend/src/audio/audio.test.js`, `AudioProvider.test.jsx`; uji peramban lokal (Chrome,
+  360×760 & 1280×860, emulasi mode gelap/terang): latar putih di semua halaman, tanpa scroll horizontal, musik mulai
+  hanya setelah tombol, bertahan saat pindah halaman, berhenti saat keluar, klik tidak bertumpuk.
 
 ---
 

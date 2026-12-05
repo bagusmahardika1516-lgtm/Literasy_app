@@ -9,7 +9,7 @@
 
 .track {
   fill: none;
-  stroke: var(--c-disc);
+  stroke: var(--c-primary-soft);
 }
 
 .fill {
@@ -19,7 +19,8 @@
 }
 
 .sector .fill {
-  stroke: var(--c-sector);
+  /* Warna antarmuka (bukan juring): cincin kemajuan/skor */
+  stroke: var(--c-primary-hover);
 }
 
 .correct .fill {

@@ -1,0 +1,277 @@
+/* Kontrol suara — tema putih & biru langit (ADR-026) */
+
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--touch);
+  height: var(--touch);
+  border: 2px solid var(--c-primary-line);
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-primary-strong);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.iconBtn:hover {
+  background: var(--c-primary-soft);
+}
+
+.iconOn {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: var(--c-primary-ink);
+}
+
+.iconOn:hover {
+  background: var(--c-primary-hover);
+}
+
+/* --- Kartu musik di beranda --- */
+.card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  margin-bottom: var(--sp-4);
+  border: 1px solid var(--c-primary-line);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface-2);
+}
+
+.cardIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-strong);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.cardActions {
+  display: flex;
+  gap: var(--sp-2);
+  flex: 1 1 100%;
+}
+
+.cardActions > :first-child {
+  flex: 1;
+}
+
+.textBtn {
+  min-height: var(--touch);
+  min-width: var(--touch);
+  padding: 0 var(--sp-4);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--c-primary-strong);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.textBtn:hover {
+  background: var(--c-primary-soft);
+}
+
+.hint {
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+}
+
+/* --- Panel pengaturan --- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--sp-4);
+  background: rgb(11 57 84 / 0.35);
+}
+
+.panel {
+  width: 100%;
+  max-width: calc(var(--content-max) - 2 * var(--sp-4));
+  max-height: calc(100dvh - 2 * var(--sp-4));
+  overflow-y: auto;
+  padding: var(--sp-5);
+  border-radius: var(--radius-lg);
+  border-top: 6px solid var(--c-primary);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-2);
+}
+
+@media (min-width: 480px) {
+  .backdrop {
+    align-items: center;
+  }
+}
+
+.title {
+  font-size: var(--fs-title);
+  margin-bottom: var(--sp-4);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-line);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowLabel {
+  font-weight: 600;
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: none;
+  width: 84px;
+  min-height: var(--touch);
+  padding: 0 var(--sp-3);
+  border: 2px solid var(--c-primary-line);
+  border-radius: 999px;
+  background: var(--c-surface-2);
+  color: var(--c-muted);
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease);
+}
+
+.switch:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.knob {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin-top: -15px;
+  border-radius: 50%;
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
+  transition: transform 160ms var(--ease);
+}
+
+.switchOn {
+  justify-content: flex-start;
+  border-color: var(--c-primary-hover);
+  background: var(--c-primary);
+  color: var(--c-primary-ink);
+}
+
+.switchOn .knob {
+  transform: translateX(42px);
+}
+
+.switchText {
+  position: relative;
+}
+
+.volume {
+  display: block;
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--c-line);
+  font-weight: 600;
+}
+
+.volumeHead {
+  display: flex;
+  justify-content: space-between;
+}
+
+.volumeHead strong {
+  color: var(--c-primary-strong);
+}
+
+.range {
+  display: block;
+  width: 100%;
+  height: var(--touch);
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Lintasan biru muda; bagian terisi biru langit (--pct dari komponen) */
+.range::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, var(--c-primary-hover) var(--pct), var(--c-primary-soft) var(--pct));
+  border: 1px solid var(--c-primary-line);
+}
+
+.range::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--c-primary-soft);
+  border: 1px solid var(--c-primary-line);
+}
+
+.range::-moz-range-progress {
+  height: 10px;
+  border-radius: 5px;
+  background: var(--c-primary-hover);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -10px;
+  border-radius: 50%;
+  border: 3px solid var(--c-primary-hover);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
+}
+
+.range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 3px solid var(--c-primary-hover);
+  background: var(--c-surface);
+}
+
+.range:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.credit {
+  margin: var(--sp-3) 0 var(--sp-4);
+  font-size: var(--fs-small);
+  color: var(--c-muted);
+}

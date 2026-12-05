@@ -7,19 +7,22 @@
 html,
 body {
   margin: 0;
+  /* Tetap putih walau HP memakai mode gelap (ADR-026) */
   background: var(--c-surface);
+  overflow-x: hidden;
   color: var(--c-ink);
   font-family: var(--font);
   font-size: var(--fs-body);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
   min-height: 100dvh;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--sp-4);
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
   display: flex;
   flex-direction: column;
 }
@@ -67,7 +70,7 @@ p {
 }
 
 :focus-visible {
-  outline: 3px solid var(--c-sector);
+  outline: 3px solid var(--c-primary-hover);
   outline-offset: 2px;
 }
 
@@ -76,4 +79,16 @@ p {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* Teks panjang (rumus, URL, kata panjang) tidak memaksa scroll horizontal */
+p,
+li {
+  overflow-wrap: break-word;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
 }

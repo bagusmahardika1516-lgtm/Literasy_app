@@ -38,6 +38,7 @@ export default function Slider({ label, value, min, max, step = 1, unit = '', sn
           step={step}
           value={value}
           className={`${styles.range} ${styles[tone]}`}
+          style={{ '--pct': `${max > min ? ((value - min) / (max - min)) * 100 : 0}%` }}
           onChange={(e) => set(snap(Number(e.target.value), snapPoints))}
         />
         <button type="button" className={styles.step} aria-label={`Tambah ${label}`} onClick={() => set(value + step)}>

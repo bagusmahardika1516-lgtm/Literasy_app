@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AudioProvider } from './audio/AudioProvider.jsx';
 import { AuthProvider, useAuth } from './features/auth/AuthProvider.jsx';
 import LoginScreen from './features/auth/LoginScreen.jsx';
 import HomeScreen from './features/progress/HomeScreen.jsx';
@@ -21,45 +22,48 @@ function GuestOnly({ children }) {
 export default function App() {
   return (
     <AuthProvider>
-      <TutorProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <RequireAuth>
-                  <HomeScreen />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/masuk"
-              element={
-                <GuestOnly>
-                  <LoginScreen />
-                </GuestOnly>
-              }
-            />
-            <Route
-              path="/bagian/:sectionId"
-              element={
-                <RequireAuth>
-                  <SectionScreen />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="/hasil-akhir"
-              element={
-                <RequireAuth>
-                  <FinalReportScreen />
-                </RequireAuth>
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </TutorProvider>
+      {/* Di luar router: musik tidak terputus saat pindah halaman (ADR-026) */}
+      <AudioProvider>
+        <TutorProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <RequireAuth>
+                    <HomeScreen />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/masuk"
+                element={
+                  <GuestOnly>
+                    <LoginScreen />
+                  </GuestOnly>
+                }
+              />
+              <Route
+                path="/bagian/:sectionId"
+                element={
+                  <RequireAuth>
+                    <SectionScreen />
+                  </RequireAuth>
+                }
+              />
+              <Route
+                path="/hasil-akhir"
+                element={
+                  <RequireAuth>
+                    <FinalReportScreen />
+                  </RequireAuth>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </TutorProvider>
+      </AudioProvider>
     </AuthProvider>
   );
 }

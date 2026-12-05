@@ -2,7 +2,11 @@
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
+  margin: 0 calc(-1 * var(--sp-2)) var(--sp-4);
+  padding: var(--sp-1) var(--sp-1);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface-2);
+  border: 1px solid var(--c-primary-line);
 }
 
 .center {
@@ -15,14 +19,39 @@
   margin: 0;
   font-size: var(--fs-body);
   font-weight: 700;
+  line-height: 1.3;
+  /* Judul panjang boleh 2 baris (tidak terpotong di HP) */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .progress {
+  display: block;
   font-size: var(--fs-small);
-  color: var(--c-muted);
+  font-weight: 600;
+  color: var(--c-primary-strong);
+}
+
+/* Bilah kemajuan tipis di bawah judul (halaman soal) */
+.bar {
+  display: block;
+  height: 6px;
+  margin: var(--sp-1) var(--sp-3) 0;
+  border-radius: 3px;
+  background: var(--c-primary-soft);
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--c-primary-hover);
+  transition: width 200ms var(--ease);
 }
 
 .spacer {

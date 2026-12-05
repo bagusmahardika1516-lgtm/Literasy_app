@@ -69,7 +69,7 @@
 
 .user {
   align-self: flex-end;
-  background: var(--c-sector-tint);
+  background: var(--c-primary-soft);
   white-space: pre-wrap;
 }
 
@@ -140,7 +140,7 @@
 }
 
 .input:focus-visible {
-  border-color: var(--c-sector);
+  border-color: var(--c-primary-hover);
   outline: none;
 }
 

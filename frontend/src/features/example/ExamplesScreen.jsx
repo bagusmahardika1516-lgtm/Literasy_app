@@ -36,6 +36,7 @@ export default function ExamplesScreen({ section, onBack, onDone }) {
       <ScreenHeader
         title={`Contoh ${i + 1}: ${e.title}`}
         progress={`${i + 1}/${list.length}`}
+        fraction={(i + 1) / list.length}
         onBack={i === 0 ? onBack : () => (setI(i - 1), setShown(1), setExplaining(false))}
         onRestart={() => (setShown(1), setExplaining(false))}
       />

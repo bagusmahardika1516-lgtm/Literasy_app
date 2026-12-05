@@ -85,6 +85,7 @@ export default function DiagnosticScreen({ section, onBack, onDone }) {
       <ScreenHeader
         title={section.title}
         progress={`${i + 1}/${diag.items.length}`}
+        fraction={(i + 1) / diag.items.length}
         onBack={onBack}
         onRestart={restart}
       />

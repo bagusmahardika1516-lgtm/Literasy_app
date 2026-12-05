@@ -20,6 +20,7 @@ export default function CardDeck({ section, cardIds, title, onBack, onDone }) {
       <ScreenHeader
         title={title ?? section.title}
         progress={`${i + 1}/${ids.length}`}
+        fraction={(i + 1) / ids.length}
         onBack={i === 0 ? onBack : () => setI(i - 1)}
         onRestart={() => setI(0)}
       />

@@ -5,6 +5,7 @@ import sequence from '@content/sequence.json';
 import summaryText from '@content/summary.json';
 import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import MusicCard from '../../audio/MusicCard.jsx';
 import { flush, pendingCount } from '../../data/records.js';
 import Button from '../../ui/Button.jsx';
 import ConfirmDialog from '../../ui/ConfirmDialog.jsx';
@@ -160,6 +161,9 @@ export default function HomeScreen() {
           {summaryText.openButton} →
         </Button>
       )}
+
+      {/* Musik hanya dimulai dari sini, atas pilihan siswa (ADR-026) */}
+      <MusicCard />
 
       <TestCard progress={progress} />
 

@@ -8,6 +8,12 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
 ## [Unreleased]
 
 ### Ditambahkan
+- **Tema baru putih & biru langit** (ADR-026) di semua halaman — tetap terang walau HP memakai mode gelap.
+  Tombol biru langit, kartu biru muda, jalur belajar berupa kartu terpisah, kepala layar dengan bilah kemajuan,
+  pilihan jawaban sebagai kartu terpisah, tabel Hasil Akhir lebih rapi, nilai akhir ditonjolkan.
+- **Musik lo-fi & bunyi klik opsional** (ADR-026) — komposisi orisinal yang disintesis di browser (tanpa file
+  audio pihak ketiga). Musik dimulai dari tombol "Putar Musik" di beranda (volume awal 20%), bunyi klik mati secara
+  bawaan; panel "Pengaturan suara" (musik ON/OFF, volume, klik ON/OFF) di beranda dan kepala setiap layar.
 - **Halaman Hasil Akhir Belajar** (`/hasil-akhir`) — ADR-025. Muncul setelah semua bagian wajib selesai (tombol di
   beranda dan setelah Uji Akhir): rekap nilai Materi Busur, Materi Juring, keseluruhan (diperoleh/maksimal +
   persentase), Uji Awal & Akhir terpisah, dan satu paragraf refleksi yang disusun dari nilai sebenarnya.
@@ -23,6 +29,8 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
   Panduan langkah demi langkah: [deploy.md](deploy.md). Skrip uji online `backend/scripts/e2e_check.py`.
 
 ### Diubah
+- Eksplorasi memakai kepala layar bersama (Kembali, Ulangi, pengaturan suara) seperti layar lain.
+- Slider interaktif: lintasan biru muda, isi tetap warna besaran (sudut hijau).
 - **Penilaian latihan** — ADR-025: nilai maks. 100 per aktivitas, bobot 100/n per soal; Terbimbing & Kehidupan
   Nyata memberi ½ bobot bila benar setelah salah; Latihan Mandiri hanya satu kali menjawab (salah = 0). Kesalahan
   tidak hilang karena tombol Ulangi/Kembali. Hasil lama tetap terbaca.

@@ -6,6 +6,7 @@ import { arcLength, circleArea, circumference, fractionLabel, round2, sectorArea
 import SceneView from '../../scenes/SceneView.jsx';
 import Button from '../../ui/Button.jsx';
 import { fill, formatNumber } from '../../ui/format.js';
+import ScreenHeader from '../../ui/ScreenHeader.jsx';
 import Slider from '../../ui/Slider.jsx';
 import styles from './ExploreScreen.module.css';
 
@@ -44,15 +45,8 @@ export default function ExploreScreen({ onBack, onDone }) {
 
   return (
     <main className={styles.main}>
-      <header className={styles.header}>
-        <Button variant="ghost" onClick={onBack} aria-label={text.back}>
-          ← {text.back}
-        </Button>
-        <h1 className={styles.title}>{text.title}</h1>
-        <Button variant="ghost" onClick={reset}>
-          ↺ {text.reset}
-        </Button>
-      </header>
+      {/* Kepala layar bersama: Kembali, Ulangi & pengaturan suara (G6, ADR-026) */}
+      <ScreenHeader title={text.title} onBack={onBack} onRestart={reset} />
 
       <p className={styles.intro}>{text.intro}</p>
 

@@ -23,7 +23,7 @@ Proyek dikembangkan dengan pendekatan *vibe coding* oleh mahasiswa Pendidikan Ma
 |---|---|---|
 | G1 | Satu ide utama per layar; teks kartu ≤ 40 kata | EL01, DS03 |
 | G2 | Maks. 3 warna semantik: busur `--c-arc`, juring `--c-sector`, sudut `--c-angle`. Jangan tambah warna aksen baru | EL03, IL01 |
-| G3 | Tanpa animasi dekoratif, auto-play, timer, confetti, suara, getar | EL03, EL04 |
+| G3 | Tanpa animasi dekoratif, auto-play, timer, confetti, getar. Suara hanya musik lo-fi & klik **opsional** sesuai ADR-026 (tidak pernah otomatis) | EL03, EL04 |
 | G4 | Animasi hanya untuk perubahan matematis, ≤ 300 ms, hormati `prefers-reduced-motion` | EL03 |
 | G5 | Label & penjelasan berada di dekat gambar yang dijelaskannya, pada layar yang sama | EL02 |
 | G6 | Tombol Kembali dan Ulangi selalu ada pada layar materi | EL04 |
@@ -31,7 +31,7 @@ Proyek dikembangkan dengan pendekatan *vibe coding* oleh mahasiswa Pendidikan Ma
 | G8 | Istilah persis seperti [glossary.md](glossary.md) — jangan pakai "radius", "keliling busur", dll. | EL01 |
 | G9 | Setiap fitur/PR baru menyebut ID fitur (F01–F14) dan kode temuan yang mendasarinya | Pedoman bagian H |
 | G10 | Jangan menambah gamifikasi (poin, leaderboard, badge animasi) tanpa keputusan baru di [decision-log.md](decision-log.md) | Non-goal PRD |
-| G11 | Tanpa suara/narasi audio | ADR-016 |
+| G11 | Tanpa narasi audio; musik/klik hanya sesuai ADR-026 | ADR-016, ADR-026 |
 | G12 | Prompt pembaruan PWA & prompt install hanya di beranda, tidak pernah menyela soal | EL04 |
 
 Bila permintaan pengguna bertentangan dengan guardrail, **jelaskan konfliknya** dan usulkan alternatif sebelum menulis kode.

@@ -3,16 +3,6 @@
   flex-direction: column;
 }
 
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.title {
-  margin: 0;
-}
-
 .intro {
   color: var(--c-muted);
   margin: var(--sp-2) 0 var(--sp-3);

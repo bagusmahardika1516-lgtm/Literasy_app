@@ -11,9 +11,9 @@
 
 .dot {
   min-height: var(--touch);
-  border: 2px solid var(--c-line);
-  border-radius: 8px;
-  background: var(--c-surface-2);
+  border: 2px solid var(--c-primary-line);
+  border-radius: 10px;
+  background: var(--c-surface);
   color: var(--c-ink);
   font: inherit;
   font-weight: 700;
@@ -22,9 +22,9 @@
 }
 
 .on {
-  border-color: var(--c-sector);
-  background: var(--c-sector);
-  color: var(--c-on-primary);
+  border-color: var(--c-primary-hover);
+  background: var(--c-primary);
+  color: var(--c-primary-ink);
 }
 
 .ends {

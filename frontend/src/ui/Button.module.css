@@ -5,9 +5,10 @@
   gap: var(--sp-2);
   min-height: var(--touch);
   min-width: var(--touch);
-  padding: 0 var(--sp-4);
-  border-radius: var(--radius);
+  padding: var(--sp-2) var(--sp-5);
+  border-radius: 999px;
   border: 2px solid transparent;
+  text-align: center;
   font: inherit;
   font-weight: 600;
   line-height: 1.2;
@@ -30,23 +31,23 @@
 }
 
 .primary {
-  background: var(--c-sector);
-  color: var(--c-on-primary);
-  box-shadow: var(--shadow-1);
+  background: var(--c-primary);
+  color: var(--c-primary-ink);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--c-primary) 35%, transparent);
 }
 
 .primary:not(:disabled):hover {
-  filter: brightness(1.07);
+  background: var(--c-primary-hover);
 }
 
 .secondary {
   background: var(--c-surface);
-  color: var(--c-ink);
-  border-color: var(--c-line);
+  color: var(--c-primary-ink);
+  border-color: var(--c-primary-line);
 }
 
 .secondary:not(:disabled):hover {
-  background: var(--c-surface-2);
+  background: var(--c-primary-soft);
 }
 
 .ghost {
@@ -55,7 +56,7 @@
 }
 
 .ghost:not(:disabled):hover {
-  background: var(--c-surface-2);
+  background: var(--c-primary-soft);
 }
 
 .block {

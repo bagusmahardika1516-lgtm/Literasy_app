@@ -3,6 +3,7 @@
   border-radius: var(--radius);
   border-left: 4px solid;
   background: var(--c-surface-2);
+  margin-bottom: var(--sp-3);
   font-weight: 600;
   animation: feedback-in 200ms var(--ease);
 }

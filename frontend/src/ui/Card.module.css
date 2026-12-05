@@ -1,10 +1,11 @@
 /* Gaya bersama untuk kartu materi & soal */
 .card {
   background: var(--c-surface-2);
-  border: 1px solid color-mix(in srgb, var(--c-line) 60%, transparent);
+  border: 1px solid var(--c-primary-line);
   border-radius: var(--radius-lg);
   padding: var(--sp-4);
-  margin-bottom: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  line-height: 1.6;
 }
 
 .visual {
@@ -36,12 +37,13 @@
 
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-3);
   margin-top: var(--sp-4);
 }
 
 .actions > * {
-  flex: 1;
+  flex: 1 1 140px;
 }
 
 .stem p {

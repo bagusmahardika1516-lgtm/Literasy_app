@@ -9,6 +9,10 @@
   flex-direction: column;
   align-items: center;
   margin: var(--sp-2) 0 var(--sp-4);
+  padding: var(--sp-5) var(--sp-4);
+  border: 1px solid var(--c-primary-line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, var(--c-primary-soft), var(--c-surface));
   text-align: center;
 }
 
@@ -20,7 +24,7 @@
 }
 
 .block {
-  margin-bottom: var(--sp-4);
+  margin-bottom: var(--sp-5);
 }
 
 .blockTitle {
@@ -41,8 +45,10 @@
 
 .tableWrap {
   overflow-x: auto;
-  border: 1px solid var(--c-line);
+  border: 1px solid var(--c-primary-line);
   border-radius: var(--radius);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-1);
 }
 
 .table {
@@ -53,9 +59,18 @@
 
 .table th,
 .table td {
-  padding: var(--sp-2);
+  padding: var(--sp-3) var(--sp-2);
   text-align: right;
-  border-bottom: 1px solid color-mix(in srgb, var(--c-line) 60%, transparent);
+  border-bottom: 1px solid var(--c-line);
+}
+
+.table td,
+.table thead th {
+  white-space: nowrap; /* angka & judul kolom tidak terpotong; tabel bisa digeser bila sempit */
+}
+
+.table tbody tr:nth-child(even) {
+  background: var(--c-surface-2);
 }
 
 .table th:first-child {
@@ -64,16 +79,17 @@
 }
 
 .table thead th {
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-  font-weight: 600;
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+  font-weight: 700;
 }
 
 .table tfoot th,
 .table tfoot td {
   font-weight: 800;
   border-bottom: 0;
-  background: var(--c-surface-2);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
 }
 
 .table tbody tr:last-child th,
@@ -91,20 +107,27 @@
   color: var(--c-muted);
 }
 
+/* Nilai akhir keseluruhan: ditampilkan besar & jelas */
 .grand {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: baseline;
   gap: var(--sp-2);
-  margin: calc(-1 * var(--sp-2)) 0 var(--sp-4);
-  font-size: var(--fs-title);
+  margin: calc(-1 * var(--sp-2)) 0 var(--sp-5);
+  padding: var(--sp-4);
+  border: 2px solid var(--c-primary);
+  border-radius: var(--radius-lg);
+  background: var(--c-primary-soft);
+  color: var(--c-primary-ink);
+  font-size: var(--fs-display);
   font-weight: 800;
 }
 
 .grandPct {
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--c-muted);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  color: var(--c-primary-strong);
 }
 
 .note {
@@ -116,9 +139,11 @@
 .paragraph {
   margin: 0;
   padding: var(--sp-4);
+  border: 1px solid var(--c-primary-line);
+  border-left: 6px solid var(--c-primary);
   border-radius: var(--radius-lg);
   background: var(--c-surface-2);
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .home {

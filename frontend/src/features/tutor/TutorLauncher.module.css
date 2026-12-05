@@ -15,9 +15,9 @@
   min-height: var(--touch);
   padding: 0 var(--sp-4);
   border-radius: 999px;
-  border: 2px solid var(--c-sector);
+  border: 2px solid var(--c-primary);
   background: var(--c-surface);
-  color: var(--c-sector);
+  color: var(--c-primary-ink);
   font: inherit;
   font-weight: 600;
   box-shadow: var(--shadow-2);
@@ -30,8 +30,8 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: var(--c-sector);
-  color: var(--c-on-primary);
+  background: var(--c-primary);
+  color: var(--c-primary-ink);
   font-size: var(--fs-small);
 }
 
