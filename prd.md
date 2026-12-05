@@ -159,7 +159,7 @@ dan prosedur (*employ*), serta menafsirkan dan mengevaluasi hasil dalam konteks 
 | Guru | Rekap sederhana per kode siswa | ADR-015 |
 | Setting pemakaian | Di kelas didampingi guru | ADR-013 |
 | Login | Kode siswa + kode kelas | ADR-011 |
-| Audio | Tanpa narasi; musik lo-fi & klik opsional (tidak otomatis) | ADR-016, ADR-026 |
+| Audio | Tanpa narasi; musik latar 3 pilihan & klik opsional (tidak otomatis) | ADR-016, ADR-026, ADR-027 |
 
 **Pertanyaan terbuka berikutnya:** jumlah siswa per kelas & sekolah uji coba, browser yang dipakai (Chrome/Samsung
 Internet), apakah guru memakai proyektor untuk scene 3D, format ekspor data yang diinginkan dosen pembimbing.

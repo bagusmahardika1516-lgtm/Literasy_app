@@ -164,12 +164,18 @@ export default function MlTestScreen({ section, onBack, onDone }) {
         fraction={(ii + (si + 1) / item.stages.length) / items.length}
         onBack={ii === 0 && si === 0 ? onBack : () => move(-1)}
       />
-      <div className={`${card.card} ${card.stem}`}>
+      <section className={`${card.card} ${card.stem}`} aria-label={`Soal ${ii + 1}`}>
+        <span className={card.label}>Soal {ii + 1}</span>
         {item.stem.map((s) => (
           <p key={s}>{s}</p>
         ))}
+      </section>
+      <div className={card.panel}>
+        <span className={card.label}>
+          Langkah {si + 1} dari {item.stages.length}
+        </span>
+        <MlStage key={`${item.id}-${stage.id}`} stage={stage} value={answer} onChange={setAnswer} />
       </div>
-      <MlStage key={`${item.id}-${stage.id}`} stage={stage} value={answer} onChange={setAnswer} />
       {isLast && missing.length > 0 && (
         <div className={`${card.card} ${styles.missing}`} role="status">
           <p>
@@ -186,8 +192,8 @@ export default function MlTestScreen({ section, onBack, onDone }) {
         </div>
       )}
       {error && <Feedback correct={false}>{error}</Feedback>}
-      <div className={card.actions}>
-        {(ii > 0 || si > 0) && <Button onClick={() => move(-1)}>Kembali</Button>}
+      <nav className={card.nav} aria-label="Navigasi soal">
+        {(ii > 0 || si > 0) && <Button onClick={() => move(-1)}>← Sebelumnya</Button>}
         {isLast ? (
           <Button variant="primary" disabled={sending || missing.length > 0} onClick={send}>
             {sending ? 'Mengirim…' : 'Kirim semua jawaban'}
@@ -197,7 +203,7 @@ export default function MlTestScreen({ section, onBack, onDone }) {
             Lanjut →
           </Button>
         )}
-      </div>
+      </nav>
     </main>
   );
 }

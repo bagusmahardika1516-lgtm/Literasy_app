@@ -49,3 +49,44 @@
 .stem p {
   margin: 0 0 var(--sp-1);
 }
+
+/* Panel terpisah di layar soal: pertanyaan · petunjuk · jawaban · navigasi (ADR-026/027) */
+.label {
+  display: block;
+  margin-bottom: var(--sp-2);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: var(--c-primary-strong);
+}
+
+.panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-primary-line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  box-shadow: var(--shadow-1);
+}
+
+.panelSoft {
+  border: 1px dashed var(--c-primary-line);
+  border-radius: var(--radius-lg);
+  padding: var(--sp-1) var(--sp-2);
+  margin-bottom: var(--sp-4);
+}
+
+.panelSoft > * {
+  margin: 0;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--c-line);
+}
+
+.nav > * {
+  flex: 1 1 140px;
+}

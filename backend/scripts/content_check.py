@@ -76,6 +76,17 @@ def check_problem(p: dict[str, Any]) -> list[str]:
     if len(hints) == 3 and not isinstance(key, str) and _num_in_text(float(key), hints[2]):
         errs.append(f"{pid}: petunjuk ke-3 memuat jawaban akhir ({key})")
 
+    # Petunjuk setelah jawaban salah (bertahap, khusus soal ini; G7: tidak memuat jawaban akhir)
+    retry = p.get("retryHints")
+    if retry is not None:
+        if len(retry) != 3:
+            errs.append(f"{pid}: retryHints harus tepat 3 (ada {len(retry)})")
+        if FORBIDDEN_TERMS.search(" ".join(retry)):
+            errs.append(f"{pid}: retryHints memakai istilah terlarang (glossary.md §4)")
+        for i, h in enumerate(retry, 1):
+            if not isinstance(key, str) and _num_in_text(float(key), h):
+                errs.append(f"{pid}: retryHints ke-{i} memuat jawaban akhir ({key})")
+
     return errs
 
 
@@ -87,6 +98,10 @@ def check_practice_sections(sections: list[dict[str, Any]], by_id: dict[str, dic
             continue
         items = s.get("items", [])
         errs.extend(f"{s['id']}: soal {i} tidak ada" for i in items if i not in by_id)
+        if s.get("support") != "independent":  # bagian yang boleh mencoba lagi wajib punya retryHints
+            errs.extend(
+                f"{s['id']}: soal {i} belum punya retryHints" for i in items if not by_id.get(i, {}).get("retryHints")
+            )
         if len(items) == 6:
             topics = [by_id.get(i, {}).get("topic") for i in items]
             if topics != ["busur"] * 3 + ["juring"] * 3:

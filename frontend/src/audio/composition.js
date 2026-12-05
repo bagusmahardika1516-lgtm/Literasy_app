@@ -1,8 +1,9 @@
-// Komposisi lo-fi ORISINAL Literasy (ADR-026) — ditulis sebagai data, dirender di browser (render.js).
+// Komposisi "Soft Lo-fi" ORISINAL Literasy (ADR-026, ADR-027) — ditulis sebagai data, dirender di browser
+// (render.js). Tanpa desis/letupan piringan hitam atau suara lingkungan (hujan, ombak, dll.).
 // Tidak memakai sampel/rekaman pihak ketiga, jadi bebas lisensi. Progresi akor ii–V–I–vi adalah
 // pola harmoni umum (tidak berhak cipta); melodi & pola ritme ditulis khusus untuk aplikasi ini.
 
-/** @typedef {'keys' | 'bass' | 'bell' | 'kick' | 'snare' | 'hat'} Instrument */
+/** @typedef {'keys' | 'bass' | 'bell' | 'kick' | 'snare' | 'hat' | 'piano' | 'pad' | 'pluck'} Instrument */
 /** @typedef {{ inst: Instrument, t: number, dur: number, midi?: number, vel: number }} NoteEvent */
 
 export const BPM = 70;
@@ -137,4 +138,14 @@ export function composition() {
     });
   });
   return ev.sort((a, b) => a.t - b.t);
+}
+
+/**
+ * Batasi durasi agar setiap nada selesai sebelum putaran berakhir (sambungan loop mulus).
+ * @param {NoteEvent[]} ev @param {number} loopSeconds
+ */
+export function fitLoop(ev, loopSeconds) {
+  return ev
+    .map((e) => ({ ...e, dur: Math.max(0.05, Math.min(e.dur, loopSeconds - e.t - 0.05)) }))
+    .sort((a, b) => a.t - b.t);
 }

@@ -27,3 +27,13 @@ def test_decision_matches_engine(problem):
 @pytest.mark.parametrize("problem", PROBLEMS, ids=lambda p: p["id"])
 def test_content_rules(problem):
     assert check_problem(problem) == []
+
+
+def test_retry_hints_must_not_reveal_answer():
+    """Bantuan setelah salah (retryHints) tidak boleh memuat jawaban akhir (G7)."""
+    p = next(x for x in load_json("problems.json")["problems"] if x["id"] == "P01")
+    assert check_problem(p) == []
+    leaked = {**p, "retryHints": [*p["retryHints"][:2], "Jawabannya 11 cm."]}
+    assert any("retryHints ke-3" in e for e in check_problem(leaked))
+    short = {**p, "retryHints": p["retryHints"][:2]}
+    assert any("tepat 3" in e for e in check_problem(short))

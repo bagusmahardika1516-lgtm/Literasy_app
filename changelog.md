@@ -8,6 +8,20 @@ kecil → `1.0` setelah uji lapangan & evaluasi.
 ## [Unreleased]
 
 ### Ditambahkan
+- **Bantuan bertahap setelah jawaban salah** (ADR-027, F10 · GL03) — pesan umum "Belum tepat. Periksa langkahmu…"
+  diganti kalimat ramah + petunjuk khusus soal (`retryHints` di `content/problems.json`, 3 tingkat): salah ke-1 →
+  periksa data, ke-2 → pertanyaan pancingan (mis. "60° bagian berapa dari 360°?"), ke-3 → strategi tanpa jawaban
+  akhir. Miskonsepsi/satuan yang dikenali tetap disebut. Hanya Latihan Terbimbing & Soal Kehidupan Nyata (Latihan
+  Mandiri tetap satu kali menjawab; Uji Awal/Akhir tetap tanpa umpan balik). Divalidasi di kedua content check.
+- **Tiga pilihan musik latar** (ADR-027): Soft Lo-fi, Calm Piano, Chill Instrumental + "Tanpa musik". Semuanya
+  komposisi orisinal yang disintesis di perangkat; pilihan lagu diingat di HP; hanya satu lagu berbunyi (ganti lagu =
+  memudar silang). Desis piringan hitam dihapus dari Soft Lo-fi agar tidak terdengar seperti hujan.
+- Layar soal dipisah menjadi panel: Soal · Petunjuk · Jawaban (dengan bantuan) · Navigasi; Uji Awal/Akhir
+  menampilkan "Langkah n dari m" di panel tersendiri.
+
+### Diubah
+- Panel "Pengaturan suara" kini dibuka dengan fokus di judul (tidak langsung bergulir ke tombol Selesai di HP).
+
 - **Tema baru putih & biru langit** (ADR-026) di semua halaman — tetap terang walau HP memakai mode gelap.
   Tombol biru langit, kartu biru muda, jalur belajar berupa kartu terpisah, kepala layar dengan bilah kemajuan,
   pilihan jawaban sebagai kartu terpisah, tabel Hasil Akhir lebih rapi, nilai akhir ditonjolkan.

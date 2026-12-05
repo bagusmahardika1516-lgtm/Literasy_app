@@ -7,6 +7,7 @@
       "model": { "r": 7, "theta": 90 }, "asked": "arcLength", "pi": "22/7",
       "answer": { "value": 11, "unit": "cm" },
       "hints": ["Yang ditanya garis atau daerah?", "Busur → θ/360° × 2πr", "θ/360 = ¼; keliling = 44 cm; ¼ × 44 = …"],
+      "retryHints": ["Coba periksa kembali jari-jari (7 cm) dan sudut pusat (90°) yang kamu gunakan. Yang ditanya busur, yaitu garis lengkung.", "Sudut 90° merupakan bagian berapa dari satu putaran penuh 360°?", "Gunakan perbandingan 90° terhadap 360°, kemudian kalikan dengan keliling lingkaran 2 × 22/7 × 7."],
       "selfExplain": "SE1"
     },
     {
@@ -14,35 +15,40 @@
       "stem": ["Sebuah lingkaran memiliki jari-jari 7 cm.", "Sudut pusatnya 90°.", "Berapa luas juringnya?"],
       "model": { "r": 7, "theta": 90 }, "asked": "sectorArea", "pi": "22/7",
       "answer": { "value": 38.5, "unit": "cm2" },
-      "hints": ["Yang ditanya garis atau daerah?", "Juring → θ/360° × πr²", "¼ × luas lingkaran (154 cm²) = …"]
+      "hints": ["Yang ditanya garis atau daerah?", "Juring → θ/360° × πr²", "¼ × luas lingkaran (154 cm²) = …"],
+      "retryHints": ["Coba periksa kembali: juring adalah daerah, jadi kamu memerlukan luas lingkaran (πr²), bukan keliling.", "Sudut 90° merupakan bagian berapa dari satu putaran penuh 360°?", "Hitung luas lingkaran 22/7 × 7 × 7, kemudian kalikan dengan perbandingan 90° terhadap 360°."]
     },
     {
       "id": "P03", "topic": "busur", "level": "L1", "mlProcess": ["employ"], "clTags": ["IL02"], "context": null,
       "stem": ["Jari-jari lingkaran 21 cm.", "Sudut pusatnya 60°.", "Berapa panjang busurnya?"],
       "model": { "r": 21, "theta": 60 }, "asked": "arcLength", "pi": "22/7",
       "answer": { "value": 22, "unit": "cm" },
-      "hints": ["60° itu berapa bagian dari 360°?", "Panjang busur = ⅙ × keliling", "Keliling = 2 × 22/7 × 21 = 132 cm; ⅙ × 132 = …"]
+      "hints": ["60° itu berapa bagian dari 360°?", "Panjang busur = ⅙ × keliling", "Keliling = 2 × 22/7 × 21 = 132 cm; ⅙ × 132 = …"],
+      "retryHints": ["Coba periksa kembali jari-jari (21 cm) dan sudut pusat (60°). Panjang busur adalah bagian dari keliling lingkaran.", "Sudut 60° merupakan bagian berapa dari 360°? Sederhanakan pecahannya.", "Gunakan perbandingan 60° terhadap 360°, kemudian kalikan dengan keliling lingkaran 2 × 22/7 × 21."]
     },
     {
       "id": "P04", "topic": "juring", "level": "L1", "mlProcess": ["employ"], "clTags": ["IL02"], "context": null,
       "stem": ["Jari-jari lingkaran 21 cm.", "Sudut pusatnya 60°.", "Berapa luas juringnya?"],
       "model": { "r": 21, "theta": 60 }, "asked": "sectorArea", "pi": "22/7",
       "answer": { "value": 231, "unit": "cm2" },
-      "hints": ["60° = ⅙ lingkaran", "Luas juring = ⅙ × luas lingkaran", "Luas = 22/7 × 21 × 21 = 1386 cm²; ⅙ × 1386 = …"]
+      "hints": ["60° = ⅙ lingkaran", "Luas juring = ⅙ × luas lingkaran", "Luas = 22/7 × 21 × 21 = 1386 cm²; ⅙ × 1386 = …"],
+      "retryHints": ["Coba periksa kembali: luas memakai r × r, bukan 2 × r. Jari-jarinya 21 cm.", "Sudut 60° merupakan bagian berapa dari satu putaran penuh 360°?", "Hitung luas lingkaran 22/7 × 21 × 21, kemudian kalikan dengan perbandingan 60° terhadap 360°."]
     },
     {
       "id": "P05", "topic": "busur", "level": "L1", "mlProcess": ["employ"], "clTags": ["IL02"], "context": null,
       "stem": ["Jari-jari lingkaran 10 cm.", "Sudut pusatnya 36°.", "Gunakan π = 3,14.", "Berapa panjang busurnya?"],
       "model": { "r": 10, "theta": 36 }, "asked": "arcLength", "pi": "3.14",
       "answer": { "value": 6.28, "unit": "cm" },
-      "hints": ["r = 10 bukan kelipatan 7 → π = 3,14", "36/360 = 1/10", "Keliling = 62,8 cm; 1/10 × 62,8 = …"]
+      "hints": ["r = 10 bukan kelipatan 7 → π = 3,14", "36/360 = 1/10", "Keliling = 62,8 cm; 1/10 × 62,8 = …"],
+      "retryHints": ["Coba periksa kembali nilai π yang kamu pakai. Soal ini meminta π = 3,14, dengan jari-jari 10 cm.", "Sudut 36° merupakan bagian berapa dari satu putaran penuh 360°?", "Hitung keliling lingkaran 2 × 3,14 × 10, kemudian kalikan dengan 36°/360°. Perhatikan letak koma."]
     },
     {
       "id": "P06", "topic": "juring", "level": "L1", "mlProcess": ["employ"], "clTags": ["IL02"], "context": null,
       "stem": ["Jari-jari lingkaran 10 cm.", "Sudut pusatnya 180°.", "Gunakan π = 3,14.", "Berapa luas juringnya?"],
       "model": { "r": 10, "theta": 180 }, "asked": "sectorArea", "pi": "3.14",
       "answer": { "value": 157, "unit": "cm2" },
-      "hints": ["180° = setengah lingkaran", "Luas juring = ½ × πr²", "Luas = 3,14 × 100 = 314; ½ × 314 = …"]
+      "hints": ["180° = setengah lingkaran", "Luas juring = ½ × πr²", "Luas = 3,14 × 100 = 314; ½ × 314 = …"],
+      "retryHints": ["Coba periksa kembali: r² berarti 10 × 10, bukan 10 × 2. Gunakan π = 3,14.", "Sudut 180° merupakan bagian berapa dari satu putaran penuh 360°?", "Hitung luas lingkaran 3,14 × 10 × 10, kemudian kalikan dengan perbandingan 180° terhadap 360°."]
     },
     {
       "id": "P07", "topic": "juring", "level": "L2", "mlProcess": ["formulate", "employ"], "clTags": ["IL04", "EL05", "GL05"], "context": "personal", "scene": "pizza",
@@ -51,6 +57,7 @@
       "model": { "r": 14, "theta": 45 }, "asked": "sectorArea", "pi": "22/7",
       "answer": { "value": 77, "unit": "cm2" },
       "hints": ["Potongan pizza itu busur atau juring? Diameter 28 → r = ?", "8 potong sama besar → θ = 360/8 = 45°", "Luas pizza = 22/7 × 14 × 14 = 616; ⅛ × 616 = …"],
+      "retryHints": ["Coba periksa kembali ukuran yang kamu pakai: 28 cm adalah diameter. Berapa jari-jarinya?", "Pizza dipotong 8 sama besar. Satu potong memiliki sudut pusat berapa derajat?", "Hitung luas seluruh pizza dengan jari-jari yang benar, kemudian ambil satu dari 8 bagiannya."],
       "misconceptions": [
         { "answer": 308, "id": "diameter_as_radius", "feedback": "Periksa: diameter 28, jari-jarinya berapa?" },
         { "answer": 11, "id": "swap_formula", "feedback": "Itu panjang busur. Juring adalah daerah → pakai luas." }
@@ -64,6 +71,7 @@
       "model": { "r": 7, "theta": 120 }, "asked": "arcLength", "pi": "22/7",
       "answer": { "value": 14.67, "unit": "cm" },
       "hints": ["Ujung jarum bergerak di sepanjang… (busur!)", "60 menit = 360°, jadi 20 menit = …°", "20 menit = 120° = ⅓; keliling = 44 cm; ⅓ × 44 = …"],
+      "retryHints": ["Ujung jarum bergerak di sepanjang garis lengkung, jadi yang dicari panjang busur. Panjang jarum adalah jari-jarinya.", "Satu putaran penuh 60 menit = 360°. Jadi 20 menit sama dengan berapa derajat?", "Tulis 20 menit sebagai bagian dari satu putaran, kemudian kalikan dengan keliling lingkaran 2 × 22/7 × 7."],
       "misconceptions": [
         { "answer": 2.44, "id": "minutes_as_degrees", "feedback": "20 menit bukan 20°. Satu jam = 360°." }
       ]
@@ -74,7 +82,8 @@
       "given": { "reach": 7, "turn": 270 },
       "model": { "r": 7, "theta": 270 }, "asked": "sectorArea", "pi": "22/7",
       "answer": { "value": 115.5, "unit": "m2" },
-      "hints": ["Daerah tersiram itu busur atau juring?", "270° = ¾ lingkaran", "Luas lingkaran r = 7 m = 154 m²; ¾ × 154 = …"]
+      "hints": ["Daerah tersiram itu busur atau juring?", "270° = ¾ lingkaran", "Luas lingkaran r = 7 m = 154 m²; ¾ × 154 = …"],
+      "retryHints": ["Rumput yang tersiram berupa daerah, jadi yang dicari luas juring. Jangkauan 7 m adalah jari-jarinya.", "Sudut 270° merupakan bagian berapa dari satu putaran penuh 360°?", "Hitung luas lingkaran 22/7 × 7 × 7, kemudian kalikan dengan perbandingan 270° terhadap 360°. Satuannya m²."]
     },
     {
       "id": "P10", "topic": "busur", "level": "L2", "mlProcess": ["formulate", "employ"], "clTags": ["IL04", "EL05"], "context": "societal", "scene": "ferrisWheel",
@@ -82,7 +91,8 @@
       "given": { "d": 42, "cabins": 12 },
       "model": { "r": 21, "theta": 30 }, "asked": "arcLength", "pi": "22/7",
       "answer": { "value": 11, "unit": "m" },
-      "hints": ["Jarak di sepanjang lingkaran = panjang busur", "12 kabin → θ = 360/12 = 30° → 1/12 keliling", "Keliling = 22/7 × 42 = 132 m; 132/12 = …"]
+      "hints": ["Jarak di sepanjang lingkaran = panjang busur", "12 kabin → θ = 360/12 = 30° → 1/12 keliling", "Keliling = 22/7 × 42 = 132 m; 132/12 = …"],
+      "retryHints": ["Coba periksa kembali: 42 m adalah diameter. Jarak di sepanjang lingkaran berarti panjang busur.", "Ada 12 kabin berjarak sama. Satu jarak antarkabin mewakili sudut pusat berapa derajat?", "Hitung keliling bianglala dengan diameter 42 m, kemudian bagi menjadi 12 bagian sama panjang."]
     },
     {
       "id": "P11", "topic": "busur", "level": "L3", "mlProcess": ["employ"], "clTags": ["IL04"], "context": null,
@@ -122,7 +132,8 @@
       "model": { "r": 14, "theta": 90, "multiplier": 25000 }, "asked": "sectorPerimeter", "pi": "22/7",
       "answer": { "value": 1250000, "unit": "rp" },
       "decision": { "question": "Apakah uang Rp1.000.000 cukup?", "rule": "<=", "threshold": 1000000, "answer": "tidak" },
-      "hints": ["Pagar ada di seluruh tepi → keliling juring", "Keliling juring × harga per meter", "Keliling = 50 m; 50 × 25.000 = …; bandingkan dengan 1.000.000"]
+      "hints": ["Pagar ada di seluruh tepi → keliling juring", "Keliling juring × harga per meter", "Keliling = 50 m; 50 × 25.000 = …; bandingkan dengan 1.000.000"],
+      "retryHints": ["Pagar dipasang di seluruh tepi taman. Tepi juring terdiri dari dua jari-jari dan satu busur.", "Sudut 90° merupakan bagian berapa dari 360°? Pakai untuk mencari panjang busurnya.", "Jumlahkan 14 + 14 + panjang busur, kemudian kalikan keliling juring itu dengan Rp25.000 per meter."]
     },
     {
       "id": "P16", "topic": "juring", "level": "L4", "mlProcess": ["formulate", "employ", "interpret"], "clTags": ["IL04", "GL05"], "context": "personal", "scene": "pizza",
@@ -130,7 +141,8 @@
       "model": { "a": { "r": 14, "theta": 45 }, "b": { "r": 10.5, "theta": 60 } }, "asked": "compareSectorArea", "pi": "22/7",
       "answer": { "value": "A" },
       "choices": ["A", "B", "Sama"],
-      "hints": ["Bandingkan luas satu potong masing-masing", "Pizza A: r = 14, θ = 45°; pizza B: r = 10,5, θ = 60°", "A = ⅛ × 616; B = ⅙ × 346,5; bandingkan"]
+      "hints": ["Bandingkan luas satu potong masing-masing", "Pizza A: r = 14, θ = 45°; pizza B: r = 10,5, θ = 60°", "A = ⅛ × 616; B = ⅙ × 346,5; bandingkan"],
+      "retryHints": ["Yang dibandingkan adalah luas satu potong, bukan besar pizza utuh. Hitung dulu, jangan menebak.", "Pizza A: diameter 28 cm, 8 potong. Pizza B: diameter 21 cm, 6 potong. Berapa jari-jari dan sudut pusat tiap potong?", "Hitung luas satu potong A dan satu potong B dengan θ/360° × πr², kemudian bandingkan."]
     },
     {
       "id": "P17", "topic": "busur", "level": "L4", "mlProcess": ["interpret"], "clTags": ["GL02", "GL04"], "context": "scientific",
@@ -138,7 +150,8 @@
       "model": { "r": 7, "theta": 180, "claim": "arcEqualsDiameter" }, "asked": "evaluateClaim", "pi": "22/7",
       "answer": { "value": "tidak" },
       "choices": ["ya", "tidak"],
-      "hints": ["Hitung keduanya lalu bandingkan", "Busur 180° = ½ × keliling", "½ × 44 = 22; diameter = 14; sama?"]
+      "hints": ["Hitung keduanya lalu bandingkan", "Busur 180° = ½ × keliling", "½ × 44 = 22; diameter = 14; sama?"],
+      "retryHints": ["Jangan menebak dulu. Hitung panjang busur 180° dan panjang diameternya, lalu bandingkan.", "Busur 180° adalah setengah keliling. Berapa keliling lingkaran dengan jari-jari 7 cm?", "Bandingkan ½ × keliling dengan diameter (2 × 7 cm). Apakah kedua panjang itu sama?"]
     },
     {
       "id": "P18", "topic": "juring", "level": "L4", "mlProcess": ["formulate", "employ", "interpret"], "clTags": ["IL04", "GL02"], "context": "personal", "scene": "cake",
@@ -146,7 +159,8 @@
       "model": { "r": 10, "theta": 36 }, "asked": "sectorArea", "pi": "3.14",
       "answer": { "value": 31.4, "unit": "cm2" },
       "decision": { "question": "Ani ingin potongan minimal 30 cm². Apakah cukup?", "rule": ">=", "threshold": 30, "answer": "ya" },
-      "hints": ["36° = berapa bagian? r = ?", "Luas juring = 1/10 × 3,14 × 10²", "1/10 × 314 = …; bandingkan dengan 30"]
+      "hints": ["36° = berapa bagian? r = ?", "Luas juring = 1/10 × 3,14 × 10²", "1/10 × 314 = …; bandingkan dengan 30"],
+      "retryHints": ["Coba periksa kembali: 20 cm adalah diameter kue. Berapa jari-jarinya? Gunakan π = 3,14.", "Sudut 36° merupakan bagian berapa dari satu putaran penuh 360°?", "Hitung luas kue utuh 3,14 × r × r, kemudian kalikan dengan perbandingan 36° terhadap 360°."]
     }
   ]
 }

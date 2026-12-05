@@ -1,8 +1,11 @@
-// Panel "Pengaturan suara": Musik lo-fi ON/OFF, volume musik, Bunyi klik ON/OFF — terpisah (ADR-026).
+// Panel "Pengaturan suara": Musik ON/OFF, pilihan musik (3 lagu + tanpa musik), volume, Bunyi klik ON/OFF —
+// terpisah satu sama lain (ADR-026, ADR-027).
 import { useEffect, useId, useRef } from 'react';
 import Button from '../ui/Button.jsx';
 import styles from './Audio.module.css';
 import { useAudio } from './AudioProvider.jsx';
+import { getTrack } from './tracks.js';
+import TrackPicker from './TrackPicker.jsx';
 
 /** @param {{ label: string, on: boolean, onChange: (on: boolean) => void, disabled?: boolean, hint?: string }} p */
 function Switch({ label, on, onChange, disabled = false, hint }) {
@@ -36,10 +39,12 @@ export default function AudioPanel({ onClose }) {
   const audio = useAudio();
   const titleId = useId();
   const volumeId = useId();
-  const closeRef = useRef(null);
+  const pickId = useId();
+  const titleRef = useRef(null);
 
   useEffect(() => {
-    closeRef.current?.focus();
+    // Fokus ke judul: panel panjang di HP tetap terlihat dari atas (bukan langsung ke tombol Selesai)
+    titleRef.current?.focus();
     const onKey = (e) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -52,17 +57,31 @@ export default function AudioPanel({ onClose }) {
   return (
     <div className={styles.backdrop} onClick={(e) => e.target === e.currentTarget && onClose()} role="presentation">
       <div className={styles.panel} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-        <h2 id={titleId} className={styles.title}>
+        <h2 id={titleId} ref={titleRef} tabIndex={-1} className={styles.title}>
           Pengaturan suara
         </h2>
         {!supported && <p className={styles.hint}>Browser ini belum mendukung suara.</p>}
         <Switch
-          label="Musik lo-fi"
+          label="Musik"
           on={settings.musicOn}
           onChange={setMusic}
           disabled={!supported}
-          hint={status === 'loading' ? 'Menyiapkan musik…' : status === 'error' ? 'Musik gagal diputar.' : undefined}
+          hint={
+            status === 'loading'
+              ? 'Menyiapkan musik…'
+              : status === 'error'
+                ? 'Musik gagal diputar. Coba lagi.'
+                : settings.musicOn
+                  ? `Sedang diputar: ${getTrack(settings.track).title}`
+                  : `Pilihan: ${getTrack(settings.track).title}`
+          }
         />
+        <div className={styles.pick}>
+          <span id={pickId} className={styles.rowLabel}>
+            Pilih musik
+          </span>
+          <TrackPicker labelId={pickId} />
+        </div>
         <div className={styles.volume}>
           <span className={styles.volumeHead}>
             <span id={volumeId}>Volume musik</span>
@@ -83,8 +102,11 @@ export default function AudioPanel({ onClose }) {
           />
         </div>
         <Switch label="Bunyi klik" on={settings.clickOn} onChange={setClick} disabled={!supported} />
-        <p className={styles.credit}>Musik &amp; bunyi: komposisi orisinal Literasy, dibuat langsung di HP-mu.</p>
-        <Button ref={closeRef} variant="primary" block onClick={onClose}>
+        <p className={styles.credit}>
+          Semua musik &amp; bunyi adalah komposisi orisinal Literasy yang dibuat langsung di HP-mu, tanpa suara hujan
+          atau suara alam.
+        </p>
+        <Button variant="primary" block onClick={onClose}>
           Selesai
         </Button>
       </div>

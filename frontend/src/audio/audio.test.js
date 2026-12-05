@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { BEAT, composition, LOOP_SECONDS, midiToHz, PROGRESSION, rng } from './composition.js';
-import { clickSamples, normalize } from './render.js';
+import { clickSamples, normalize, splitBars } from './render.js';
 import { _reload, clampVolume, DEFAULT_VOLUME, getSettings, setSettings, subscribe } from './settings.js';
+import { DEFAULT_TRACK, getTrack, isTrackId, TRACKS } from './tracks.js';
 
 describe('pengaturan suara', () => {
   beforeEach(() => {
@@ -9,15 +10,23 @@ describe('pengaturan suara', () => {
     _reload();
   });
 
-  it('bawaan: musik mati, volume 20%, klik mati', () => {
-    expect(getSettings()).toEqual({ musicOn: false, musicVolume: 0.2, clickOn: false });
+  it('bawaan: musik mati, volume 20%, klik mati, lagu Soft Lo-fi', () => {
+    expect(getSettings()).toEqual({ musicOn: false, musicVolume: 0.2, clickOn: false, track: 'lofi' });
     expect(DEFAULT_VOLUME).toBe(0.2);
   });
 
-  it('volume & klik disimpan, musik tidak (tidak pernah menyala sendiri saat dibuka lagi)', () => {
-    setSettings({ musicOn: true, musicVolume: 0.55, clickOn: true });
+  it('volume, klik & pilihan lagu disimpan, musik tidak (tidak pernah menyala sendiri saat dibuka lagi)', () => {
+    setSettings({ musicOn: true, musicVolume: 0.55, clickOn: true, track: 'piano' });
     _reload();
-    expect(getSettings()).toEqual({ musicOn: false, musicVolume: 0.55, clickOn: true });
+    expect(getSettings()).toEqual({ musicOn: false, musicVolume: 0.55, clickOn: true, track: 'piano' });
+  });
+
+  it('pilihan lagu yang tidak dikenal diabaikan', () => {
+    setSettings({ track: 'hujan' });
+    expect(getSettings().track).toBe('lofi');
+    localStorage.setItem('literasy.audio', JSON.stringify({ track: 'rain' }));
+    _reload();
+    expect(getSettings().track).toBe(DEFAULT_TRACK);
   });
 
   it('volume dibatasi 0–1 dan data rusak diabaikan', () => {
@@ -89,5 +98,45 @@ describe('bunyi klik', () => {
     const d = new Float32Array([0.1, -0.5, 0.25]);
     normalize(d, 0.9);
     expect(Math.max(...d.map(Math.abs))).toBeCloseTo(0.9, 5);
+  });
+});
+
+describe('tiga pilihan musik (ADR-027)', () => {
+  it('Soft Lo-fi, Calm Piano, Chill Instrumental', () => {
+    expect(TRACKS.map((t) => t.title)).toEqual(['Soft Lo-fi', 'Calm Piano', 'Chill Instrumental']);
+    expect(isTrackId('piano')).toBe(true);
+    expect(isTrackId('none')).toBe(false);
+    expect(getTrack('tidak-ada').id).toBe('lofi');
+  });
+
+  it.each(TRACKS.map((t) => [t.title, t]))('%s: loop mulus, deterministik, nada lembut', (_, t) => {
+    const ev = t.events();
+    expect(t.events()).toEqual(ev);
+    expect(t.loopSeconds).toBeCloseTo(t.bars * t.beatsPerBar * (60 / t.bpm), 6);
+    expect(t.loopSeconds).toBeGreaterThan(40);
+    for (const e of ev) {
+      expect(e.t).toBeGreaterThanOrEqual(0);
+      expect(e.t + e.dur).toBeLessThan(t.loopSeconds);
+      expect(e.vel).toBeGreaterThan(0);
+      expect(e.vel).toBeLessThanOrEqual(1);
+      if (e.midi !== undefined) {
+        expect(midiToHz(e.midi)).toBeGreaterThan(60);
+        expect(midiToHz(e.midi)).toBeLessThan(1400);
+      }
+    }
+    const { perBar } = splitBars(t);
+    expect(perBar.flat()).toHaveLength(ev.length);
+  });
+
+  it('karakter berbeda: piano tanpa drum; chill punya pad & petikan', () => {
+    const inst = (id) =>
+      new Set(
+        getTrack(id)
+          .events()
+          .map((e) => e.inst),
+      );
+    expect([...inst('piano')]).toEqual(['piano']);
+    expect(inst('chill')).toEqual(new Set(['pad', 'bass', 'pluck', 'kick', 'snare', 'hat', 'bell']));
+    expect(inst('lofi').has('piano')).toBe(false);
   });
 });

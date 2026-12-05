@@ -186,3 +186,69 @@ describe('Soal literasi P15', () => {
     expect(screen.getByText(/Keputusanmu tepat/)).toBeInTheDocument();
   });
 });
+
+describe('Bantuan bertahap setelah jawaban salah (F10, G7)', () => {
+  it('P16: salah ke-1 → bantuan 1, salah ke-2 → bantuan 2, tanpa pesan umum; benar → bantuan hilang', () => {
+    render(<ProblemView problem={P.P16} sectionId="literacy" support="literacy" streakNoHint={0} onSolved={vi.fn()} />);
+    click(/Lanjut menjawab/);
+    expect(screen.queryByText(/Bantuan 1 dari 3/)).not.toBeInTheDocument();
+    radio('B');
+    click('Cek jawaban');
+    expect(screen.getByText(practice.retry.intro[0])).toBeInTheDocument();
+    expect(screen.getByText(P.P16.retryHints[0])).toBeInTheDocument();
+    expect(screen.queryByText(/Coba hitung dan bandingkan lagi/)).not.toBeInTheDocument();
+    radio('Sama');
+    // Saat memperbaiki: petunjuk tetap terlihat, kalimat "belum tepat" disembunyikan
+    expect(screen.getByText(P.P16.retryHints[0])).toBeInTheDocument();
+    expect(screen.queryByText(practice.retry.intro[0])).not.toBeInTheDocument();
+    click('Cek jawaban');
+    expect(screen.getByText(practice.retry.intro[1])).toBeInTheDocument();
+    expect(screen.getByText(P.P16.retryHints[1])).toBeInTheDocument();
+    expect(screen.queryByText(P.P16.retryHints[0])).not.toBeInTheDocument();
+    radio('A');
+    click('Cek jawaban');
+    expect(screen.getByText(/Tepat/)).toBeInTheDocument();
+    expect(screen.queryByText(/Bantuan \d dari 3/)).not.toBeInTheDocument();
+  });
+
+  it('P01: miskonsepsi tetap disebut, lalu petunjuk khusus soal', () => {
+    render(<ProblemView problem={P.P01} sectionId="guided" support="guided" streakNoHint={0} onSolved={vi.fn()} />);
+    radio(/Panjang busur/);
+    click('Cek langkah');
+    type('Jari-jari (r)', '7');
+    type('Sudut pusat (θ)', '90');
+    click('Cek langkah');
+    type(practice.steps.fraction.hint, '1/4');
+    click('Cek langkah');
+    radio('θ/360° × 2πr');
+    click('Cek langkah');
+    type('Hasil', '44');
+    radio('cm');
+    click('Cek jawaban');
+    click('Ya, kirim');
+    expect(screen.getByText(/Itu keliling seluruh lingkaran/)).toBeInTheDocument();
+    expect(screen.getByText(P.P01.retryHints[0])).toBeInTheDocument();
+    type('Hasil', '12');
+    click('Cek jawaban');
+    click('Ya, kirim');
+    expect(screen.getByText(P.P01.retryHints[1])).toBeInTheDocument();
+    type('Hasil', '13');
+    click('Cek jawaban');
+    click('Ya, kirim');
+    type('Hasil', '14');
+    click('Cek jawaban');
+    click('Ya, kirim');
+    // Tingkat 3 adalah yang terakhir: tetap tampil, tidak pernah memberi jawaban akhir
+    expect(screen.getByText(P.P01.retryHints[2])).toBeInTheDocument();
+  });
+
+  it('Latihan Mandiri tidak memberi bantuan setelah salah (hanya satu kali menjawab)', () => {
+    render(
+      <ProblemView problem={P.P13} sectionId="independent" support="independent" streakNoHint={0} onSolved={vi.fn()} />,
+    );
+    type('Jawabanmu', '7');
+    radio('cm');
+    click('Cek jawaban');
+    expect(screen.queryByText(/Bantuan \d dari/)).not.toBeInTheDocument();
+  });
+});

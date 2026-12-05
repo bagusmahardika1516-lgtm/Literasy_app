@@ -19,8 +19,9 @@ function summary(step, input) {
 }
 
 /** @param {{ problem: object, solved: boolean, onWrong: () => void,
+ *   retry?: { level: number, max: number, hint: string } | null,
  *   onAttempt: (r: object, answer: object) => void }} props */
-export default function StepSolver({ problem, solved, onWrong, onAttempt }) {
+export default function StepSolver({ problem, solved, onWrong, retry = null, onAttempt }) {
   const [done, setDone] = useState({}); // step → input yang benar
   const [input, setInput] = useState(null);
   const [feedback, setFeedback] = useState(null);
@@ -68,7 +69,11 @@ export default function StepSolver({ problem, solved, onWrong, onAttempt }) {
           )}
           {current === 'given' && (
             <>
-              <NumberInput label="Jari-jari (r)" value={input?.r ?? ''} onChange={(v) => setInput({ ...input, r: v })} />
+              <NumberInput
+                label="Jari-jari (r)"
+                value={input?.r ?? ''}
+                onChange={(v) => setInput({ ...input, r: v })}
+              />
               <NumberInput
                 label="Sudut pusat (θ)"
                 unitLabel="°"
@@ -99,7 +104,7 @@ export default function StepSolver({ problem, solved, onWrong, onAttempt }) {
       {current === 'compute' && (
         <section aria-label={T.compute.prompt}>
           <h2 className={styles.prompt}>{T.compute.prompt}</h2>
-          <AnswerPanel problem={problem} solved={solved} label="Hasil" onAttempt={onAttempt} />
+          <AnswerPanel problem={problem} solved={solved} label="Hasil" retry={retry} onAttempt={onAttempt} />
           {!solved && <Button onClick={goBack}>Kembali ke langkah rumus</Button>}
         </section>
       )}

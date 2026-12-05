@@ -12,7 +12,9 @@ export function supportsStepSolver(problem) {
 
 /** "1/4", "0,25", "0.25" → 0.25. @returns {number | null} */
 export function parseFraction(raw) {
-  const m = String(raw).trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+  const m = String(raw)
+    .trim()
+    .match(/^(\d+)\s*\/\s*(\d+)$/);
   if (m) return Number(m[2]) === 0 ? null : Number(m[1]) / Number(m[2]);
   return parseNumber(raw);
 }
@@ -68,6 +70,32 @@ export function availableHintLevels({ support, streakNoHint, wrongOnCurrent }) {
   if (support === 'independent') levels = Math.min(levels, 1);
   if (wrongOnCurrent >= 2) levels += 1;
   return Math.max(1, Math.min(3, levels));
+}
+
+/**
+ * Petunjuk bertahap setelah jawaban akhir salah (F10, GL03, G7). Salah ke-1 → petunjuk 1, ke-2 → 2,
+ * ke-3 dst. → 3. Memakai `retryHints` khusus soal; bila tidak ada, `hints` soal itu sendiri.
+ * Tidak pernah memuat jawaban akhir (diperiksa content_check & content.test.js).
+ * @param {{ retryHints?: string[], hints?: string[] }} problem
+ * @param {number} wrongCount banyak jawaban akhir salah pada soal ini (isian bukan angka tidak dihitung)
+ * @returns {{ level: number, max: number, hint: string } | null}
+ */
+export function retryGuidance(problem, wrongCount) {
+  const hints = problem.retryHints?.length ? problem.retryHints : (problem.hints ?? []);
+  if (wrongCount < 1 || hints.length === 0) return null;
+  const level = Math.min(wrongCount, hints.length);
+  return { level, max: hints.length, hint: hints[level - 1] };
+}
+
+/**
+ * Umpan balik spesifik dari pemeriksa yang tetap ditampilkan bersama petunjuk: miskonsepsi yang dikenali
+ * atau satuan yang keliru. Pesan umum ("Belum tepat…") diganti kalimat ramah + petunjuk soal.
+ * @param {{ correct: boolean, unitOk?: boolean, misconceptionId?: string, invalid?: boolean, feedback: string }} result
+ * @returns {string | null}
+ */
+export function specificFeedback(result) {
+  if (result.correct || result.invalid) return null;
+  return result.misconceptionId || result.unitOk === false ? result.feedback : null;
 }
 
 /**

@@ -29,6 +29,7 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 | ADR-021 | 12-11-2026 | Permainan "Busur atau Juring?" tanpa poin/timer | Diterima |
 | ADR-025 | 04-12-2026 | Penilaian latihan 0–100 per aktivitas, rekap Busur/Juring, halaman Hasil Akhir Belajar | Diterima |
 | ADR-026 | 05-12-2026 | Tema tetap putih & biru langit; musik lo-fi & bunyi klik opsional (orisinal, disintesis di browser) | Diterima |
+| ADR-027 | 05-12-2026 | Tiga pilihan musik latar orisinal; bantuan bertahap khusus soal setelah jawaban salah | Diusulkan (menunggu persetujuan pemilik produk sebelum rilis) |
 
 ---
 
@@ -331,3 +332,38 @@ diharapkan, dan indikator uji (pedoman wawancara bagian H). Status: **Diusulkan 
 - Indikator uji:
 - Konsekuensi/risiko:
 ```
+
+### ADR-027 — Tiga pilihan musik latar; bantuan bertahap setelah jawaban salah
+- **Tanggal / status:** 05-12-2026 · Diusulkan (permintaan pemilik produk; rilis menunggu persetujuan eksplisit).
+- **Konteks:** siswa ingin memilih sendiri musik latar; pesan salah yang umum ("Belum tepat. Periksa langkahmu satu
+  per satu, atau buka petunjuk.") tidak membantu siswa yang bingung harus memeriksa apa (GL03, EL04).
+- **Keputusan — musik:**
+  - Tiga lagu + "Tanpa musik": **Soft Lo-fi** (komposisi ADR-026, 70 BPM), **Calm Piano** (piano tunggal, 64 BPM,
+    tanpa drum), **Chill Instrumental** (pad, petikan, bas, ketukan ringan, 84 BPM). Semua **komposisi orisinal**
+    (`frontend/src/audio/composition.js`, `piano.js`, `chill.js`) — progresi akor diatonik umum yang tidak berhak cipta,
+    melodi & ritme ditulis khusus — dan **disintesis di perangkat** (`render.js`). Tidak ada file/rekaman pihak ketiga,
+    tidak ada audio dari siaran Lofi Girl, tidak ada sumber eksternal. Desis/letupan piringan hitam dihapus (bisa
+    terdengar seperti hujan); tidak ada suara hujan, petir, ombak, angin, atau suasana lingkungan.
+  - Aturan ADR-026 tetap: musik **tidak pernah berbunyi sendiri** (tidak di halaman masuk, tidak otomatis setelah
+    masuk) — mulai dari tekanan siswa ("Putar Musik", sakelar Musik, atau memilih lagu). Status ON tidak disimpan;
+    pilihan lagu, volume, dan klik disimpan di HP (preferensi perangkat, bukan data siswa).
+  - Hanya satu sumber musik: ganti lagu = lagu lama memudar (0,3 s) lalu berhenti, lagu baru masuk (0,8 s); ganti
+    cepat selama lagu disiapkan → hanya pilihan terakhir yang diputar. Kekerasan antarlagu disamakan (RMS ± 0,175).
+  - Hasil render per lagu disimpan selama sesi (± 4–5 MB per lagu, mono 22,05 kHz).
+- **Keputusan — bantuan setelah salah (F10):**
+  - Setiap soal Latihan Terbimbing & Soal Kehidupan Nyata punya `retryHints` (3 tingkat, khusus soal): 1 = periksa
+    data/besaran yang dipakai, 2 = pertanyaan pancingan tentang bagian dari 360°, 3 = strategi (perbandingan sudut ×
+    keliling/luas lingkaran) **tanpa jawaban akhir** (G7). Salah ke-n menampilkan tingkat min(n, 3).
+  - Kalimat ramah bertingkat menggantikan pesan umum; umpan balik miskonsepsi/satuan dari pemeriksa tetap tampil.
+    Isian bukan angka tidak menaikkan tingkat. Petunjuk tetap terlihat saat siswa memperbaiki jawaban.
+  - **Tidak berubah:** kunci jawaban, pemeriksa (`checker.js`/`checker.py`), rumus, penilaian (ADR-025), petunjuk
+    manual 💡 dan pemudarannya, pencatatan `hints_used`. Latihan Mandiri (satu kali menjawab) dan Uji Awal/Akhir
+    (tanpa umpan balik) tidak mendapat bantuan ini.
+  - Validasi: `content_check.py` & `content.test.js` — tepat 3, istilah baku (G8), tidak memuat angka jawaban akhir,
+    wajib ada untuk bagian yang boleh mencoba lagi.
+- **Alternatif:** file MP3 berlisensi (Pixabay/CC0) — ditolak karena lisensi tidak dapat diverifikasi otomatis;
+  musik otomatis setelah login — ditunda (bertentangan dengan G3/ADR-026; perlu keputusan pemilik produk);
+  petunjuk salah dari templat umum — ditolak (sama untuk semua soal).
+- **Fitur & temuan:** F10 (GL03), F13 (EL03, EL04, DS01). **Indikator uji:** `audio.test.js`, `player.test.js`,
+  `AudioProvider.test.jsx`, `practice.test.js`, `ProblemView.test.jsx`, `content.test.js`, `test_content.py`.
+

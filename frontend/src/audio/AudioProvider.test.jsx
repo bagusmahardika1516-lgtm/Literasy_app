@@ -39,7 +39,7 @@ describe('suara di aplikasi', () => {
     render(<App />);
     expect(player.startMusic).not.toHaveBeenCalled();
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Putar Musik' })));
-    expect(player.startMusic).toHaveBeenCalledWith(0.2);
+    expect(player.startMusic).toHaveBeenCalledWith(0.2, 'lofi');
     expect(screen.getByRole('button', { name: 'Hentikan' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Hentikan' }));
     expect(player.stopMusic).toHaveBeenCalled();
@@ -50,9 +50,9 @@ describe('suara di aplikasi', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
     expect(player.playClick).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Atur suara' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih musik' }));
     const click = screen.getByRole('switch', { name: 'Bunyi klik' });
-    const music = screen.getByRole('switch', { name: 'Musik lo-fi' });
+    const music = screen.getByRole('switch', { name: 'Musik' });
     expect(click).toHaveAttribute('aria-checked', 'false');
     fireEvent.click(click);
     expect(click).toHaveAttribute('aria-checked', 'true');
@@ -68,7 +68,7 @@ describe('suara di aplikasi', () => {
   it('volume musik bisa diatur dari panel', async () => {
     render(<App />);
     await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Putar Musik' })));
-    fireEvent.click(screen.getByRole('button', { name: 'Atur suara' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih musik' }));
     fireEvent.change(screen.getByRole('slider', { name: 'Volume musik' }), { target: { value: '60' } });
     expect(settings.getSettings().musicVolume).toBeCloseTo(0.6);
     expect(player.setMusicVolume).toHaveBeenLastCalledWith(0.6);
@@ -93,5 +93,40 @@ describe('suara di aplikasi', () => {
     unmount();
     render(<ScreenHeader title="Materi" onBack={() => {}} />);
     expect(screen.queryByRole('button', { name: /Pengaturan suara/ })).not.toBeInTheDocument();
+  });
+
+  it('siswa memilih salah satu dari 3 lagu atau tanpa musik; lagu terpilih ditampilkan', async () => {
+    render(<App />);
+    expect(screen.getByText('Musik belajar: Soft Lo-fi')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Pilih musik' }));
+    const group = screen.getByRole('radiogroup', { name: 'Pilih musik' });
+    expect(group).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Tanpa musik/ })).toHaveAttribute('aria-checked', 'true');
+
+    await act(async () => fireEvent.click(screen.getByRole('radio', { name: /Calm Piano/ })));
+    expect(player.startMusic).toHaveBeenLastCalledWith(0.2, 'piano');
+    expect(screen.getByRole('radio', { name: /Calm Piano/ })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByText('Sedang diputar: Calm Piano')).toBeInTheDocument();
+    expect(screen.getByText('Musik belajar: Calm Piano')).toBeInTheDocument();
+
+    await act(async () => fireEvent.click(screen.getByRole('radio', { name: /Chill Instrumental/ })));
+    expect(player.startMusic).toHaveBeenLastCalledWith(0.2, 'chill');
+
+    fireEvent.click(screen.getByRole('radio', { name: /Tanpa musik/ }));
+    expect(player.stopMusic).toHaveBeenCalled();
+    expect(settings.getSettings()).toMatchObject({ musicOn: false, track: 'chill' });
+    expect(screen.getByRole('switch', { name: 'Musik' })).toHaveAttribute('aria-checked', 'false');
+
+    // ON lagi → lagu terakhir yang dipilih
+    await act(async () => fireEvent.click(screen.getByRole('switch', { name: 'Musik' })));
+    expect(player.startMusic).toHaveBeenLastCalledWith(0.2, 'chill');
+  });
+
+  it('tanpa siswa masuk (halaman login): tidak ada kontrol musik & tidak ada bunyi', () => {
+    auth.student = null;
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+    expect(player.startMusic).not.toHaveBeenCalled();
+    expect(player.playClick).not.toHaveBeenCalled();
   });
 });

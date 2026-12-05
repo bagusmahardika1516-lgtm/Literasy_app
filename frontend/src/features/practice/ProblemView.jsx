@@ -5,14 +5,14 @@
 import practice from '@content/practice.json';
 import { useRef, useState } from 'react';
 import { recordAttempt } from '../../data/records.js';
-import { availableHintLevels, supportsStepSolver } from '../../engine/practice.js';
+import { availableHintLevels, retryGuidance, supportsStepSolver } from '../../engine/practice.js';
 import SvgSector from '../../scenes/svg/SvgSector.jsx';
 import Button from '../../ui/Button.jsx';
 import card from '../../ui/Card.module.css';
-import ChoiceList from '../../ui/ChoiceList.jsx';
 import Feedback from '../../ui/Feedback.jsx';
 import SelfExplain from '../reflection/SelfExplain.jsx';
 import AnswerPanel from './AnswerPanel.jsx';
+import DecisionStep from './DecisionStep.jsx';
 import HighlightStem from './HighlightStem.jsx';
 import HintBox from './HintBox.jsx';
 import StepSolver from './StepSolver.jsx';
@@ -29,8 +29,8 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
   const [phase, setPhase] = useState(support === 'literacy' ? 'highlight' : 'answer');
   const [marked, setMarked] = useState([]);
   const [wrong, setWrong] = useState(0);
+  const [answerWrong, setAnswerWrong] = useState(0); // jawaban akhir salah → tingkat bantuan (bukan langkah)
   const [hintsOpened, setHintsOpened] = useState(0);
-  const [decision, setDecision] = useState(null);
   const started = useRef(Date.now());
   // Benar di percobaan pertama = tidak ada jawaban/langkah salah sebelum jawaban akhir benar
   const firstTry = useRef(null);
@@ -43,6 +43,8 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
   const available = availableHintLevels({ support, streakNoHint, wrongOnCurrent: wrong });
   const useSolver = support === 'guided' && supportsStepSolver(problem);
   const solved = phase === 'decision' || phase === 'explain' || phase === 'done';
+  // Latihan Mandiri hanya satu kali menjawab → tanpa bantuan setelah salah
+  const retry = independent ? null : retryGuidance(problem, answerWrong);
 
   function onAttempt(result, answer) {
     recordAttempt({
@@ -64,6 +66,7 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
     if (!result.correct) {
       setWrong((w) => w + 1);
       if (result.invalid) return; // bukan angka: belum dianggap jawaban
+      setAnswerWrong((n) => n + 1);
       onMistake?.();
       if (independent) {
         // Tanpa revisi: jawaban salah langsung terkunci, nilai soal ini 0
@@ -82,8 +85,6 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
   function toggle(key) {
     setMarked((m) => (m.includes(key) ? m.filter((k) => k !== key) : [...m, key]));
   }
-
-  const decisionOk = decision === problem.decision?.answer;
 
   if (locked) {
     return (
@@ -115,9 +116,10 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
         </div>
       )}
 
-      <div className={`${card.card} ${card.stem}`}>
+      <section className={`${card.card} ${card.stem}`} aria-label="Soal">
+        <span className={card.label}>Soal</span>
         <HighlightStem stem={problem.stem} marked={marked} onToggle={phase === 'highlight' ? toggle : undefined} />
-      </div>
+      </section>
 
       {phase === 'highlight' ? (
         <Button variant="primary" block onClick={() => setPhase('answer')}>
@@ -127,51 +129,36 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
         <>
           {independent && !solved && <p className={card.muted}>{practice.independent.note}</p>}
           {!solved && (
-            <HintBox
-              hints={problem.hints}
-              available={available}
-              opened={hintsOpened}
-              onOpen={() => setHintsOpened((n) => n + 1)}
-            />
+            <section className={card.panelSoft} aria-label="Petunjuk">
+              <HintBox
+                hints={problem.hints}
+                available={available}
+                opened={hintsOpened}
+                onOpen={() => setHintsOpened((n) => n + 1)}
+              />
+            </section>
           )}
-          {useSolver ? (
-            <StepSolver
-              problem={problem}
-              solved={solved}
-              onWrong={() => {
-                setWrong((w) => w + 1);
-                onMistake?.();
-              }}
-              onAttempt={onAttempt}
-            />
-          ) : (
-            <AnswerPanel problem={problem} solved={solved} onAttempt={onAttempt} />
-          )}
+          <section className={card.panel} aria-label="Jawaban">
+            {useSolver ? (
+              <StepSolver
+                problem={problem}
+                solved={solved}
+                onWrong={() => {
+                  setWrong((w) => w + 1);
+                  onMistake?.();
+                }}
+                retry={retry}
+                onAttempt={onAttempt}
+              />
+            ) : (
+              <AnswerPanel problem={problem} solved={solved} retry={retry} onAttempt={onAttempt} />
+            )}
+          </section>
         </>
       )}
 
       {phase === 'decision' && (
-        <section className={card.card}>
-          <p>
-            <strong>{practice.decisionLabel}</strong> {problem.decision.question}
-          </p>
-          <ChoiceList
-            label={problem.decision.question}
-            options={['ya', 'tidak']}
-            value={decision}
-            onChange={setDecision}
-          />
-          {decision && (
-            <Feedback correct={decisionOk}>
-              {decisionOk ? 'Keputusanmu tepat.' : 'Bandingkan lagi hasil hitunganmu dengan angka di soal.'}
-            </Feedback>
-          )}
-          {decisionOk && (
-            <Button variant="primary" block onClick={() => setPhase(problem.selfExplain ? 'explain' : 'done')}>
-              Lanjut →
-            </Button>
-          )}
-        </section>
+        <DecisionStep decision={problem.decision} onDone={() => setPhase(problem.selfExplain ? 'explain' : 'done')} />
       )}
 
       {phase === 'explain' && <SelfExplain promptId={problem.selfExplain} onDone={() => setPhase('done')} />}
@@ -179,15 +166,17 @@ export default function ProblemView({ problem, sectionId, support, streakNoHint,
       {finalWrong && <Feedback correct={false}>{practice.independent.wrong}</Feedback>}
 
       {phase === 'done' && (
-        <Button
-          variant="primary"
-          block
-          onClick={() =>
-            onSolved({ hintsUsed: hintsOpened, correct: !finalWrong, firstTry: firstTry.current === true })
-          }
-        >
-          {practice.correctNext} →
-        </Button>
+        <nav className={card.nav} aria-label="Navigasi soal">
+          <Button
+            variant="primary"
+            block
+            onClick={() =>
+              onSolved({ hintsUsed: hintsOpened, correct: !finalWrong, firstTry: firstTry.current === true })
+            }
+          >
+            {practice.correctNext} →
+          </Button>
+        </nav>
       )}
     </div>
   );

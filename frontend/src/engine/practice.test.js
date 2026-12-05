@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { checkAnswer } from './checker.js';
 import {
   availableHintLevels,
+  retryGuidance,
+  specificFeedback,
   checkStep,
   evaluateDiagnostic,
   parseFraction,
@@ -107,5 +109,26 @@ describe('diagnostik', () => {
     const r = evaluateDiagnostic(diag, { D3: true, D4: true, D5: true });
     expect(r.pass).toBe(false);
     expect(r.remedials).toEqual(['R-Bagian', 'R-Pecahan']);
+  });
+});
+
+describe('bantuan setelah jawaban salah', () => {
+  const P01 = data.problems.find((p) => p.id === 'P01');
+  it('naik bertahap 1 → 2 → 3 lalu tetap 3', () => {
+    expect(retryGuidance(P01, 0)).toBeNull();
+    expect(retryGuidance(P01, 1)).toEqual({ level: 1, max: 3, hint: P01.retryHints[0] });
+    expect(retryGuidance(P01, 2).hint).toBe(P01.retryHints[1]);
+    expect(retryGuidance(P01, 5)).toEqual({ level: 3, max: 3, hint: P01.retryHints[2] });
+  });
+  it('tanpa retryHints memakai petunjuk soal itu sendiri', () => {
+    expect(retryGuidance({ hints: ['a', 'b', 'c'] }, 2).hint).toBe('b');
+    expect(retryGuidance({}, 1)).toBeNull();
+  });
+  it('umpan balik spesifik hanya untuk miskonsepsi/satuan', () => {
+    expect(specificFeedback(checkAnswer(P01, '44', 'cm'))).toMatch(/keliling seluruh lingkaran/);
+    expect(specificFeedback(checkAnswer(P01, '11', 'cm2'))).toMatch(/Satuanmu/);
+    expect(specificFeedback(checkAnswer(P01, '12', 'cm'))).toBeNull();
+    expect(specificFeedback(checkAnswer(P01, 'dua', 'cm'))).toBeNull();
+    expect(specificFeedback(checkAnswer(P01, '11', 'cm'))).toBeNull();
   });
 });

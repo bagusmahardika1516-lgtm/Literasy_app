@@ -101,6 +101,9 @@ temuan ([analysis.md](analysis.md)). Estimasi dalam hari kerja (h).
 
 ### Sprint 6 — Pemolesan & QA (4 h)
 - [x] Tema tetap putih & biru langit + musik lo-fi/klik opsional (ADR-026; F13 · EL03, EL04, DS01)
+- [x] Tiga pilihan musik latar orisinal + tanpa musik (ADR-027; F13 · EL03, EL04)
+- [x] Bantuan bertahap khusus soal setelah jawaban salah (`retryHints`, ADR-027; F10 · GL03, EL04)
+- [x] Layar soal dipisah menjadi panel Soal · Petunjuk · Jawaban · Navigasi (F04, F13 · EL01, EL02)
 - [ ] Aksesibilitas: TalkBack, kontras, font 130%, mode gelap
 - [ ] Pengujian sesuai [testing.md](testing.md); perbaiki bug
 - [ ] Ikon aplikasi, splash sederhana (tanpa animasi), nama aplikasi

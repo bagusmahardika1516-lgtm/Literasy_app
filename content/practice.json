@@ -36,6 +36,15 @@
   "hintTitle": "Petunjuk {level} dari {max}",
   "hintButton": "Petunjuk",
   "noHintLeft": "Petunjuk habis untuk soal ini. Coba langkah demi langkah.",
+  "retry": {
+    "intro": [
+      "Belum tepat, tidak apa-apa. Ayo periksa bersama.",
+      "Masih belum tepat. Kamu sudah dekat, coba petunjuk berikutnya.",
+      "Belum tepat juga. Kerjakan pelan-pelan dengan petunjuk ini."
+    ],
+    "title": "Bantuan {level} dari {max}",
+    "check": "Perbaiki jawabanmu, lalu tekan Cek jawaban lagi."
+  },
   "correctNext": "Lanjut ke soal berikutnya",
   "independent": {
     "note": "Latihan Mandiri: jawabanmu hanya bisa dikirim satu kali. Periksa dulu sebelum mengirim.",

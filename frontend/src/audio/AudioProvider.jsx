@@ -1,4 +1,4 @@
-// Penghubung React ↔ pemutar suara (ADR-026).
+// Penghubung React ↔ pemutar suara (ADR-026, ADR-027: tiga pilihan musik).
 // - Suara hanya aktif untuk siswa yang sudah masuk; halaman masuk tidak pernah berbunyi, keluar = musik berhenti.
 // - Musik tetap berjalan saat pindah halaman (satu AudioContext untuk seluruh aplikasi, di luar router).
 // - Bunyi klik dipasang sebagai satu pendengar global: fungsi tombol tidak berubah sama sekali.
@@ -47,30 +47,43 @@ export function AudioProvider({ children }) {
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  /** Dipanggil langsung dari onClick tombol (syarat autoplay browser). */
-  const setMusic = useCallback((on) => {
-    if (!on) {
-      player.stopMusic();
-      setSettings({ musicOn: false });
-      setStatus('idle');
-      return;
-    }
-    setSettings({ musicOn: true });
+  /** Putar/ganti lagu. Dipanggil langsung dari onClick tombol (syarat autoplay browser). */
+  const play = useCallback((trackId) => {
+    setSettings({ musicOn: true, track: trackId });
     setStatus('loading');
     const startVolume = getSettings().musicVolume;
+    const stillWanted = () => getSettings().musicOn && getSettings().track === trackId;
     player
-      .startMusic(startVolume)
+      .startMusic(startVolume, trackId)
       .then(() => {
+        if (!stillWanted()) return; // sudah diganti/dihentikan selama disiapkan
         // Volume diubah selama musik disiapkan → terapkan nilai terbaru
         const v = getSettings().musicVolume;
         if (v !== startVolume) player.setMusicVolume(v);
         setStatus('idle');
       })
       .catch(() => {
+        if (!stillWanted()) return;
         setSettings({ musicOn: false });
         setStatus('error');
       });
   }, []);
+
+  const setMusic = useCallback(
+    (on) => {
+      if (on) {
+        play(getSettings().track);
+        return;
+      }
+      player.stopMusic();
+      setSettings({ musicOn: false });
+      setStatus('idle');
+    },
+    [play],
+  );
+
+  /** @param {string} id lagu dari tracks.js, atau 'none' = tanpa musik */
+  const chooseTrack = useCallback((id) => (id === 'none' ? setMusic(false) : play(id)), [play, setMusic]);
 
   const setClick = useCallback((on) => {
     setSettings({ clickOn: on });
@@ -80,8 +93,8 @@ export function AudioProvider({ children }) {
   const setVolume = useCallback((v) => setSettings({ musicVolume: v }), []);
 
   const value = useMemo(
-    () => ({ settings, status, supported, setMusic, setClick, setVolume }),
-    [settings, status, supported, setMusic, setClick, setVolume],
+    () => ({ settings, status, supported, setMusic, chooseTrack, setClick, setVolume }),
+    [settings, status, supported, setMusic, chooseTrack, setClick, setVolume],
   );
   return <AudioCtx.Provider value={value}>{children}</AudioCtx.Provider>;
 }

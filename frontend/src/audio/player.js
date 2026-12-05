@@ -1,23 +1,29 @@
-// Pemutar suara tunggal untuk seluruh aplikasi (ADR-026). Musik & klik memakai jalur volume terpisah
+// Pemutar suara tunggal untuk seluruh aplikasi (ADR-026, ADR-027). Musik & klik memakai jalur volume terpisah
 // sehingga tidak saling mengganggu. AudioContext dibuat hanya dari tekanan tombol siswa
 // (kebijakan autoplay browser) — tidak ada suara sebelum interaksi.
-import { clickSamples, renderLofi } from './render.js';
+// Hanya SATU lagu yang berbunyi: berganti lagu = lagu lama memudar & berhenti, lagu baru masuk perlahan.
+import { clickSamples, renderTrack } from './render.js';
+import { DEFAULT_TRACK, getTrack } from './tracks.js';
 
 const MUSIC_MAX_GAIN = 0.8; // volume 100% di pengaturan
 const CLICK_GAIN = 0.18; // klik pelan
 const CLICK_GAP_MS = 70; // klik beruntun lebih rapat dari ini diabaikan (tidak bertumpuk)
+const FADE_IN = 0.8;
+const FADE_OUT = 0.3;
 
 /** @type {AudioContext | null} */
 let ctx = null;
-let musicGain = null;
+let musicGain = null; // volume musik pilihan siswa
 let clickGain = null;
-let musicSource = null;
-let musicBuffer = null;
-let musicPromise = null;
+/** @type {{ id: string, source: AudioBufferSourceNode, fade: GainNode } | null} */
+let current = null;
+/** @type {Map<string, Promise<AudioBuffer>>} lagu yang sudah/sedang dirender */
+const buffers = new Map();
 let clickBuffer = null;
 let clickSource = null;
 let lastClick = 0;
-let wanted = false; // musik diminta menyala (dipakai saat render selesai / layar kembali terlihat)
+/** @type {string | null} lagu yang diminta (dipakai saat render selesai / layar kembali terlihat) */
+let wanted = null;
 
 export function isAudioSupported() {
   return typeof window !== 'undefined' && Boolean(window.AudioContext || window.webkitAudioContext);
@@ -40,61 +46,73 @@ function ensureContext() {
   return ctx;
 }
 
-function loadMusic() {
-  if (musicBuffer) return Promise.resolve(musicBuffer);
-  if (!musicPromise) {
+/** @param {string} id */
+function loadTrack(id) {
+  if (!buffers.has(id)) {
     const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    musicPromise = renderLofi(Offline).then((buf) => {
-      musicBuffer = buf;
-      return buf;
-    });
-    musicPromise.catch(() => {
-      musicPromise = null;
-    });
+    const p = renderTrack(Offline, getTrack(id));
+    buffers.set(id, p);
+    p.catch(() => buffers.delete(id)); // gagal → boleh dicoba lagi
   }
-  return musicPromise;
+  return buffers.get(id);
 }
 
-/**
- * Mulai musik lo-fi (berulang) dengan volume 0–1. Dipanggil dari tombol "Putar Musik".
- * @param {number} volume
- */
-export async function startMusic(volume) {
-  if (!isAudioSupported()) throw new Error('Browser ini belum mendukung musik.');
-  ensureContext();
-  wanted = true;
-  const buf = await loadMusic();
-  if (!wanted || musicSource) return;
-  musicSource = ctx.createBufferSource();
-  musicSource.buffer = buf;
-  musicSource.loop = true;
-  musicSource.connect(musicGain);
+/** Lagu yang sedang berbunyi memudar lalu berhenti. */
+function fadeOutCurrent() {
+  if (!ctx || !current) return;
+  const { source, fade } = current;
+  current = null;
   const now = ctx.currentTime;
-  musicGain.gain.cancelScheduledValues(now);
-  musicGain.gain.setValueAtTime(0, now);
-  musicGain.gain.linearRampToValueAtTime(volume * MUSIC_MAX_GAIN, now + 0.8); // masuk perlahan
-  musicSource.start();
-}
-
-export function stopMusic() {
-  wanted = false;
-  if (!ctx || !musicSource) return;
-  const src = musicSource;
-  musicSource = null;
-  const now = ctx.currentTime;
-  musicGain.gain.cancelScheduledValues(now);
-  musicGain.gain.setValueAtTime(musicGain.gain.value, now);
-  musicGain.gain.linearRampToValueAtTime(0, now + 0.25);
+  fade.gain.cancelScheduledValues(now);
+  fade.gain.setValueAtTime(fade.gain.value, now);
+  fade.gain.linearRampToValueAtTime(0, now + FADE_OUT);
   try {
-    src.stop(now + 0.3);
+    source.stop(now + FADE_OUT + 0.05);
   } catch {
     // sudah berhenti
   }
 }
 
+/**
+ * Putar lagu (berulang) dengan volume 0–1, atau ganti ke lagu lain. Dipanggil dari tekanan tombol.
+ * @param {number} volume
+ * @param {string} [trackId]
+ */
+export async function startMusic(volume, trackId = DEFAULT_TRACK) {
+  if (!isAudioSupported()) throw new Error('Browser ini belum mendukung musik.');
+  ensureContext();
+  const id = getTrack(trackId).id;
+  wanted = id;
+  setMusicVolume(volume);
+  if (current?.id === id) return;
+  const buf = await loadTrack(id);
+  if (wanted !== id || current?.id === id) return; // sudah diganti/dihentikan selama disiapkan
+  fadeOutCurrent();
+  const source = ctx.createBufferSource();
+  source.buffer = buf;
+  source.loop = true;
+  const fade = ctx.createGain();
+  source.connect(fade).connect(musicGain);
+  const now = ctx.currentTime;
+  fade.gain.setValueAtTime(0, now);
+  fade.gain.linearRampToValueAtTime(1, now + FADE_IN); // masuk perlahan
+  source.start();
+  current = { id, source, fade };
+}
+
+export function stopMusic() {
+  wanted = null;
+  fadeOutCurrent();
+}
+
+/** Lagu yang sedang berbunyi (untuk tes & tampilan), atau null. */
+export function playingTrack() {
+  return current?.id ?? null;
+}
+
 /** @param {number} volume 0–1 */
 export function setMusicVolume(volume) {
-  if (!ctx || !musicSource) return;
+  if (!ctx) return;
   const now = ctx.currentTime;
   musicGain.gain.cancelScheduledValues(now);
   musicGain.gain.setTargetAtTime(volume * MUSIC_MAX_GAIN, now, 0.05);
